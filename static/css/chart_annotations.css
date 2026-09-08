@@ -1,0 +1,93 @@
+/* Drawing tools (line / arrow / label) for the ECharts custom chart pages.
+   Toolbar buttons match the .btn-apply look of the control groups; the active
+   tool uses the page's brand blue. The popup mirrors the candlestick page. */
+
+.annot-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.annot-tool {
+    padding: 3px 10px;
+    background: #fff;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.4;
+}
+.annot-tool:hover { background: #f3f4f6; }
+.annot-tool:disabled { cursor: not-allowed; opacity: 0.45; }
+.annot-tool.active {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #fff;
+}
+.annot-tool.active:hover { background: #1d4ed8; }
+.annot-sep {
+    width: 1px;
+    height: 16px;
+    background: #e5e7eb;
+    margin: 0 2px;
+}
+.annot-hint {
+    color: #64748b;
+    font-size: 11px;
+}
+.annot-hint.armed { color: #1d4ed8; font-weight: 600; }
+
+/* Floating prompt / confirm popup, positioned next to the click */
+.annot-popup {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+    font-size: 12px;
+    max-width: 320px;
+    min-width: 240px;
+    padding: 11px 13px;
+    position: fixed;
+    z-index: 1000;
+}
+.annot-popup-message {
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+.annot-popup-input {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    color: #1e293b;
+    font-size: 12px;
+    margin-bottom: 9px;
+    padding: 6px 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+.annot-popup-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    outline: none;
+}
+.annot-popup-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.annot-popup-btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    color: #334155;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 12px;
+}
+.annot-popup-btn:hover { background: #f1f5f9; }
+.annot-popup-btn.primary {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #fff;
+}
+.annot-popup-btn.primary:hover { background: #1d4ed8; }

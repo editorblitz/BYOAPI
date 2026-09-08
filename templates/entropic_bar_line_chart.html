@@ -17,6 +17,7 @@
         };
     </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/daily_prices_pro.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chart_annotations.css') }}">
     <style>
         body {
             background: #f8fafc;
@@ -413,6 +414,29 @@
                             </div>
                         </details>
 
+                        <!-- ═══ Annotations ═══ -->
+                        <details class="control-group" id="annotationsGroup">
+                            <summary>Annotations<span class="summary-hint">lines, arrows, labels drawn on the plot</span><span id="annotSummaryNote" class="hidden normal-case tracking-normal font-normal text-[11px] text-brand-600 italic"></span></summary>
+                            <div class="p-3 space-y-2">
+                                <div class="annot-toolbar">
+                                    <span class="field-label mr-1">Draw</span>
+                                    <button id="annotLineBtn" class="annot-tool" type="button" title="Two clicks on the plot: start point, then end point">Line</button>
+                                    <button id="annotArrowBtn" class="annot-tool" type="button" title="Two clicks on the plot: tail, then arrowhead">Arrow</button>
+                                    <button id="annotLabelBtn" class="annot-tool" type="button" title="One click on the plot, then type the text">Label</button>
+                                    <input type="color" id="annotColor" value="#003A50" class="color-picker ml-1" title="Color for the next annotation">
+                                    <select id="annotAxis" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white ml-1" title="Which y-axis the next annotation's values anchor to">
+                                        <option value="0">Left axis (bars)</option>
+                                        <option value="1">Right axis (line)</option>
+                                    </select>
+                                    <span class="annot-sep"></span>
+                                    <button id="annotUndoBtn" class="annot-tool" type="button" title="Remove the most recent annotation" disabled>Undo</button>
+                                    <button id="annotClearBtn" class="annot-tool" type="button" title="Remove every annotation" disabled>Clear all</button>
+                                    <span id="annotHint" class="annot-hint ml-auto">Pick a tool, then click on the plot.</span>
+                                </div>
+                                <p class="text-[11px] text-gray-400">Annotations anchor to dates and values on the chosen axis, so they follow range, unit and aspect changes, and they are included in the WebP download. Drag a label to fine-tune its position. The hover tooltip is switched off while the chart has annotations.</p>
+                            </div>
+                        </details>
+
                     </div>
                 </div>
             </main>
@@ -442,5 +466,6 @@
        chart tools; the route passes the config (name, logo, storage key). */
     window.LINE_CHART_CONFIG = {{ line_chart_config|tojson }};
 </script>
+<script src="{{ url_for('static', filename='js/chart_annotations.js') }}"></script>
 <script src="{{ url_for('static', filename='js/entropic_bar_line_chart.js') }}"></script>
 {% endblock %}

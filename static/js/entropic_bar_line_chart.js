@@ -79,6 +79,7 @@ const CustomDataChart = {
 
     init: function() {
         this.bindEvents();
+        this.setupAnnotations();
         this.setupLogToggle();
         this.updateLoadPreviousButton();
         this.log((this.PAGE_CFG.page_name || 'NGI Line Chart') + ' ready. Click Input/Edit Data or upload a CSV to begin.');
@@ -1864,6 +1865,48 @@ const CustomDataChart = {
         };
 
         this.chart.setOption(option);
+
+        // Remember the visible row window and the left-axis divisor so
+        // annotations (stored in data terms) can be placed on this render.
+        this._axisFromIdx = fromIdx;
+        this._axisToIdx = toIdx;
+        this._leftDivisor = leftDivisor;
+        if (this.annotations) this.annotations.apply();
+    },
+
+    // ==================== ANNOTATIONS ====================
+    // Drawing tools (line / arrow / label) from the shared module in
+    // static/js/chart_annotations.js. A point is stored as the original x
+    // cell text plus the y value in source units, on either the left (bar)
+    // or right (line) axis, so it stays put across x-range trims, the
+    // left-axis units divisor, aspect swaps and re-renders.
+    setupAnnotations: function() {
+        if (!window.ChartAnnotations) return;
+        const self = this;
+        const divisorFor = (axis) => (axis === 0 ? (self._leftDivisor || 1) : 1);
+        this.annotations = ChartAnnotations.create({
+            storageKey: this.STORAGE_KEY + '.annotations',
+            gridIndex: 0,
+            host: {
+                getChart: () => self.chart,
+                log: (m) => self.log(m),
+                encode: (axisIdx, y, yAxisIndex) => {
+                    const d = self.chartData;
+                    if (!d || self._axisFromIdx === undefined) return null;
+                    const row = self._axisFromIdx + axisIdx;
+                    if (row < 0 || row >= d.xRaw.length) return null;
+                    return { xKey: String(d.xRaw[row]), y: y * divisorFor(yAxisIndex) };
+                },
+                decode: (pt) => {
+                    const d = self.chartData;
+                    if (!d || self._axisFromIdx === undefined) return null;
+                    const row = d.xRaw.findIndex(v => String(v) === pt.xKey);
+                    if (row < 0) return null;   // x no longer in the dataset
+                    // May be outside the visible window; the module clips.
+                    return [row - self._axisFromIdx, pt.y / divisorFor(pt.axis || 0)];
+                }
+            }
+        });
     },
 
     rerenderChart: function() {

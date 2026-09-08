@@ -153,6 +153,27 @@ def entropic_bar_line_chart_page():
     })
 
 
+@quick_charts_bp.route('/ngi-bar-line-chart')
+@require_api_creds
+def ngi_bar_line_chart_page():
+    """Render the NGI Bar/Line Chart page (same tool as the Entropic Bar/Line Chart, NGI branding)."""
+    return render_template('entropic_bar_line_chart.html', line_chart_config={
+        'page_name': 'NGI Bar/Line Chart',
+        'show_ngi_tip': True,
+        'logo_url': '/static/images/ngi_logo.png',
+        'logo_width': 70,
+        'logo_height': 35,
+        'chart_height': 400,    # display is 750px wide; height sets the aspect ratio
+        'export_width': 1656,
+        'export_height': 894,
+        'storage_key': 'ngiBarLineChart.lastInput',
+        'aspect_options': [
+            {'label': 'Classic — exports 1656×894', 'chart_height': 400, 'export_width': 1656, 'export_height': 894},
+            {'label': 'Entropic — exports 1500×854', 'chart_height': 427, 'export_width': 1500, 'export_height': 854},
+        ],
+    })
+
+
 @quick_charts_bp.route('/custom-data-chart/editor')
 @require_api_creds
 def custom_data_chart_editor_page():

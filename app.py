@@ -287,6 +287,14 @@ def get_tools():
             'image': 'custom-data-chart.png'
         },
         {
+            'name': 'NGI Bar/Line Chart',
+            'description': 'Stacked bars plus a line on a second axis, from pasted data or a CSV',
+            'url': url_for('quick_charts.ngi_bar_line_chart_page'),
+            'icon': 'chart-bar',
+            'category': 'custom',
+            'image': 'ngi-bar-line-chart.png'
+        },
+        {
             'name': 'Entropic Line Chart',
             'description': 'Paste tabular data or upload a CSV',
             'url': url_for('quick_charts.entropic_line_chart_page'),

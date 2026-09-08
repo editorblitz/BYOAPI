@@ -1763,7 +1763,9 @@ const CustomDataChart = {
             },
             grid: {
                 left: '5.5%',
-                right: '5.5%',
+                // Bars-only / lines-only charts have no right axis, so the plot
+                // runs out to the same right margin as the NGI line chart.
+                right: useRightAxis ? '5.5%' : '4%',
                 top: gridTop,
                 bottom: Math.max(0,
                     (footerLines === 2 ? (horizontal ? 9 : 11)
@@ -1836,6 +1838,9 @@ const CustomDataChart = {
                     max: rAdjustedMax,
                     interval: rInterval,
                     axisLabel: {
+                        // containLabel reserves room for labels even on a hidden
+                        // axis, so hide the labels too or the whitespace stays.
+                        show: useRightAxis,
                         formatter: rightTickFormatter,
                         fontSize: 14,
                         fontWeight: 510,

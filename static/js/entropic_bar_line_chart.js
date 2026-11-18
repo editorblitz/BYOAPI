@@ -157,7 +157,7 @@ const CustomDataChart = {
         document.getElementById('applyTitleBtn').addEventListener('click', () => this.applyTitle());
         document.getElementById('applyLegendBtn').addEventListener('click', () => this.applyLegendLabels());
         document.getElementById('applyNoteSourceBtn').addEventListener('click', () => this.applyNoteSource());
-        ['noteInput', 'sourceInput'].forEach(id => {
+        ['noteInput', 'noteInput2', 'sourceInput'].forEach(id => {
             document.getElementById(id).addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') this.applyNoteSource();
             });
@@ -1405,6 +1405,13 @@ const CustomDataChart = {
         const noteText = this.customNote !== null ? this.customNote : this.getDefaultNote();
         const sourceText = this.customSource !== null ? this.customSource : this.getDefaultSource();
         const footerLines = (noteText ? 1 : 0) + (sourceText ? 1 : 0);
+        // A two-line note grows upward from the same baseline, so the plot
+        // gives up exactly one note line-height (as a % of chart height).
+        const NOTE_LINE_HEIGHT = 15;
+        const noteTwoLine = noteText.includes('\n');
+        const noteExtraPct = noteTwoLine
+            ? NOTE_LINE_HEIGHT / (this.PAGE_CFG.chart_height || 400) * 100
+            : 0;
 
         const titleText = this.getTitleText();
         const isTwoLine = titleText.includes('\n');
@@ -1695,9 +1702,15 @@ const CustomDataChart = {
                 left: '3.5%',
                 bottom: sourceText ? '7%' : '1.6%',
                 style: {
-                    text: `{bold|Note:} ${noteText}`,
+                    // Line 2 starts with an invisible "Note:" so its text lines
+                    // up under the first word of line 1 (hanging indent).
+                    text: `{bold|Note:} ${noteText.replace('\n', '\n{ghost|Note:} ')}`,
                     font: '12px Arial',
-                    rich: { bold: { fontWeight: 'bold', fontSize: 12, fontFamily: 'Arial' } },
+                    ...(noteTwoLine ? { lineHeight: NOTE_LINE_HEIGHT } : {}),
+                    rich: {
+                        bold: { fontWeight: 'bold', fontSize: 12, fontFamily: 'Arial' },
+                        ghost: { fontWeight: 'bold', fontSize: 12, fontFamily: 'Arial', fill: 'transparent' }
+                    },
                     fill: '#000'
                 }
             });
@@ -1772,6 +1785,7 @@ const CustomDataChart = {
                     (footerLines === 2 ? (horizontal ? 9 : 11)
                         : footerLines === 1 ? (horizontal ? 5 : 7)
                         : (horizontal ? 2 : 3))
+                    + noteExtraPct
                     + (parseFloat(document.getElementById('xAxisPadding').value) || 0)) + '%',
                 containLabel: true
             },
@@ -2156,12 +2170,18 @@ const CustomDataChart = {
     },
 
     setupNoteSource: function() {
-        document.getElementById('noteInput').value = this.customNote !== null ? this.customNote : this.getDefaultNote();
+        // The note is stored as one string; a newline separates the two lines.
+        const noteLines = (this.customNote !== null ? this.customNote : this.getDefaultNote()).split('\n');
+        document.getElementById('noteInput').value = noteLines[0] || '';
+        document.getElementById('noteInput2').value = noteLines.slice(1).join(' ');
         document.getElementById('sourceInput').value = this.customSource !== null ? this.customSource : this.getDefaultSource();
     },
 
     applyNoteSource: function() {
-        this.customNote = document.getElementById('noteInput').value.trim();
+        this.customNote = ['noteInput', 'noteInput2']
+            .map(id => document.getElementById(id).value.trim())
+            .filter(Boolean)
+            .join('\n');
         this.customSource = document.getElementById('sourceInput').value.trim();
         this.rerenderChart();
         this.log('Note/Source updated.');

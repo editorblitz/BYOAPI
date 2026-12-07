@@ -1636,8 +1636,13 @@ const CustomDataChart = {
             if (value < 0) return `{red|${text}}`;
             return text;
         };
+        // Sign goes before the prefix: -$1.000, not $-1.000 (NGI style).
+        const fmtRight = function(value) {
+            const abs = Math.abs(value).toFixed(yFmt.decimals);
+            return (value < 0 && Number(abs) !== 0 ? '-' : '') + yFmt.prefix + abs;
+        };
         const rightTickFormatter = function(value) {
-            const text = yFmt.prefix + value.toFixed(yFmt.decimals);
+            const text = fmtRight(value);
             if (value < 0) return `{red|${text}}`;
             return text;
         };
@@ -1768,7 +1773,7 @@ const CustomDataChart = {
                         if (p.value !== null && p.value !== undefined) {
                             const valText = roles[p.seriesIndex] === 'bar'
                                 ? p.value.toFixed(leftDecimals)
-                                : yFmt.prefix + p.value.toFixed(yFmt.decimals);
+                                : fmtRight(p.value);
                             html += `<br/><span style="display:inline-block;width:10px;height:10px;background:${p.color};margin-right:5px;border-radius:50%;"></span>${p.seriesName}: ${valText}`;
                         }
                     });

@@ -741,3 +741,128 @@ a:hover {
         grid-template-columns: 1fr;
     }
 }
+
+/* Connections page */
+.connections-page {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.connections-page h1 {
+    margin-bottom: 0.375rem;
+}
+
+.connections-intro {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+}
+
+.connection-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.connection-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.connection-head h2 {
+    font-size: 1.063rem;
+    margin: 0;
+}
+
+.connection-status {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    background: var(--bg-color);
+    white-space: nowrap;
+}
+
+.connection-status.connected {
+    color: var(--flash-success-text);
+    background: var(--flash-success-bg);
+    border-color: var(--flash-success-border);
+}
+
+.connection-detail {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: 0;
+}
+
+.connection-form {
+    margin-top: 1rem;
+}
+
+.connection-disconnect {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-light);
+}
+
+/* Hides a secret as it is typed without making the field a password field
+   (which would involve the browser's password manager). */
+.masked-input {
+    -webkit-text-security: disc;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+
+/* Data-source badges and locked tools (dashboard cards + navbar menus).
+   A badge names a connection a tool needs beyond the NGI login; a tool is
+   locked while that connection is missing. */
+.source-badge {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.25rem;
+    padding: 0.063rem 0.438rem;
+    font-size: 0.688rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    border-radius: 999px;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.source-badge.locked {
+    color: var(--text-muted);
+    background: var(--bg-color);
+    border-color: var(--border-color);
+}
+
+.tool-card.locked .tool-image {
+    opacity: 0.45;
+    filter: grayscale(1);
+}
+
+.tool-card.locked h3,
+.tool-card.locked p {
+    color: var(--text-muted);
+}
+
+.tool-card p.tool-locked-note {
+    margin-top: 0.5rem;
+    font-size: 0.813rem;
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+.nav-menu-link.locked {
+    color: var(--text-muted);
+}

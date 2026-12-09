@@ -14,29 +14,67 @@ This is a **secure Python Flask application** designed to run on Replit. It's a 
 
 1. **Session Management:**
    - Uses Flask-Session with filesystem storage (`./.flask_session`)
-   - Server-side sessions only; credentials never sent to client
+   - Sessions are server-side. The only credential material the browser ever holds is the
+     optional remember-me cookie (see 3), which is ciphertext it cannot decrypt
    - Session cookies are `HttpOnly`, `Secure`, and `SameSite=Lax`
 
 2. **Credential Encryption:**
    - NGI credentials (email + API key) are encrypted with `cryptography.fernet.Fernet` before storing in session
    - Decryption happens only on the backend when needed for NGI API calls
-   - Credentials are never exposed in logs, templates, or to the browser
+   - Decrypted credentials are never exposed in logs, templates, or to the browser
 
-3. **Session Expiration:**
-   - **8 hours** if "Remember me" is unchecked
-   - **7 days** if "Remember me" is checked
-   - A `before_request` handler validates `session['expires_at']` on each request and clears the session if expired
+3. **Session Expiration and "Remember me":**
+   - A session lasts **8 hours** (`SESSION_HOURS` in `auth.py`)
+   - If "Remember me on this device" is checked at login, the credentials are also
+     Fernet-encrypted into an `ngi_remember` cookie (`HttpOnly`, `Secure` in production,
+     `SameSite=Lax`) that lasts **30 days** (`REMEMBER_DAYS`). The age limit is enforced
+     server-side from the Fernet timestamp
+   - The `before_request` handler validates `session['expires_at']` on each request. When
+     there is no live session (expired, or the session files were lost in a restart) and a
+     valid cookie is present, it re-checks the credentials with NGI, rebuilds the session
+     silently and reissues the cookie. Otherwise it clears the session
+   - Logout deletes the cookie. So does logging in with the box unchecked, a cookie that
+     fails to decrypt, or NGI rejecting the saved credentials. If NGI cannot be reached the
+     cookie is kept for the next attempt
+   - Changing `ENCRYPTION_KEY` invalidates every remembered login; this is the only way to
+     revoke them
 
 4. **Credential Validation:**
    - On login, credentials are tested immediately by calling an NGI endpoint (per the OpenAPI spec at https://api.ngidata.com/static/apispec.json)
    - Only valid credentials are stored in the session
 
+5. **Entropic Analytics (optional second connection):**
+   - NGI is the login. A user can also add an Entropic Analytics API token on the
+     Connections page (`/connections`); it is checked with Entropic, then stored encrypted
+     in `session['entropic_token_enc']` and, on a remembered device, in the remember-me
+     cookie
+   - `entropic_request()` in `auth.py` is the session-aware helper tools call. The HTTP
+     client itself is `providers/entropic.py`, which knows nothing about sessions
+   - JSON routes that read Entropic data use `@require_entropic_json`, which answers 401
+     with `entropic_required: true` when no token is connected
+   - Entropic answers 403 both for an invalid token and for a route the key cannot use;
+     the client tells them apart (`EntropicAuthError` vs `EntropicPermissionError`)
+   - Flow tools build on the `flows/` package and do their data work in Python. A route
+     calls `entropic_fetcher()` and passes the result to `flows.client` functions (they
+     fetch in worker threads, where the session is not available). Flow quantities are
+     Dth; the page converts for display only. `data_routes/lng_nominations.py` is the
+     model to copy
+   - API reference: `ENTROPIC_API.md` (summary) and `ENTROPIC_API.json` (full schema). Roadmap for the flow tools: `ENTROPIC_INTEGRATION_PLAN.md`
+
 ### Code Structure
 
 ```
 .
-├── app.py                      # Flask app initialization, routes (/, /auth, /logout, /dashboard)
-├── auth.py                     # Authentication logic (login/logout, session helpers, encryption/decryption, before_request checks)
+├── app.py                      # Flask app initialization, routes (/, /dashboard), blueprint registration
+├── tools_registry.py           # Tool list, grouping, and which connections each tool requires
+├── auth.py                     # Authentication logic (login/logout, session helpers, encryption/decryption, before_request checks, Connections page)
+├── providers/
+│  └── entropic.py             # Entropic Analytics HTTP client (auth header, paging, errors)
+├── flows/                      # Shared layer for Entropic pipeline flow data (no Flask in here)
+│  ├── client.py               # One function per Entropic endpoint; per-user cache; parallel fetches
+│  ├── catalog.py              # Named groups of meters (the LNG feedgas meters)
+│  ├── units.py                # Flow data is Dth; conversion for display
+│  └── nominations.py          # Cycle logic: first cycle, latest cycle, revisions, roll-ups
 ├── data_routes/                # API blueprint modules
 │  ├── daily_prices.py         # GET /api/daily-prices
 │  ├── spreads.py              # GET /api/spreads
@@ -84,8 +122,9 @@ This is a **secure Python Flask application** designed to run on Replit. It's a 
 Set these in Replit Secrets (or a local `.env` file):
 
 - `FLASK_SECRET_KEY`: Used for Flask session signing (generate with `python -c "import secrets; print(secrets.token_hex(32))"`)
-- `ENCRYPTION_KEY`: Fernet key for credential encryption (generate with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`)
+- `ENCRYPTION_KEY`: Fernet key for credential encryption (generate with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`). Must stay the same across deploys, or remembered logins stop working
 - `NGI_API_BASE`: Base URL for NGI API (default: `https://api.ngidata.com`)
+- `ENTROPIC_API_BASE`: Base URL for the Entropic Analytics API (default: `https://entropicanalytics.com/v0`)
 - `FLASK_ENV`: Set to `production` for deployment (debug=False)
 
 ## Common Development Tasks
@@ -116,7 +155,12 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
    - Accepts query parameters for user inputs
    - Calls `ngi_request()` to fetch NGI data
    - Normalizes the response and returns JSON
-3. Register the blueprint in `app.py`
+3. Register the blueprint in `app.py`, and add the tool to `get_tools()` in `tools_registry.py`
+   with a `requires` list: `['ngi']`, `['entropic']`, both, or `[]` for a tool that only
+   uses data the user supplies. Tools needing Entropic get a badge on the dashboard and
+   navbar, and are shown locked (linking to the Connections page) until a token is
+   connected. Guard an Entropic tool's page with `@require_entropic_page` and its JSON
+   route with `@require_entropic_json`
 4. Create an HTML template in `templates/my_tool.html` with a form and `<div id="chart">`
 5. Create a JS file in `static/js/my_tool.js` that:
    - Prevents default form submission
@@ -142,7 +186,7 @@ The `ngi_request()` helper (in `auth.py`) handles:
 
 ### Before-Request Session Validation
 
-The `before_request` handler in `auth.py` checks `session['expires_at']` before each request. If expired, the session is cleared and the user is redirected to `/auth`.
+The `before_request` handler in `auth.py` checks `session['expires_at']` before each request. If there is no live session it first tries to restore one from the remember-me cookie; failing that, an expired session is cleared and the user is redirected to `/auth`.
 
 ### CSRF Protection
 

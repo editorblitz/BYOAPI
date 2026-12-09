@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}NGI Data Tools{% endblock %}</title>
+    {% include "_favicon.html" %}
     <!-- Dark mode is currently disabled: the theme bootstrap script and navbar
          toggle are removed, but the dark token set in styles.css and the toggle
          JS below remain, so re-enabling is just restoring these two pieces. -->
@@ -27,7 +28,7 @@
                         {% for section in group.sections %}
                         <div class="nav-menu-heading">{{ section.heading }}</div>
                         {% for tool in section.tools %}
-                        <a href="{{ tool.url }}" class="nav-menu-link{% if request.path == tool.url %} current{% endif %}">{{ tool.name }}</a>
+                        <a href="{{ tool.href }}" class="nav-menu-link{% if request.path == tool.url %} current{% endif %}{% if tool.locked %} locked{% endif %}"{% if tool.locked %} title="Connect {{ tool.missing|join(' and ') }} to use this tool"{% endif %}>{{ tool.name }}{% for badge in tool.badges %} <span class="source-badge{% if tool.locked %} locked{% endif %}">{{ badge }}</span>{% endfor %}</a>
                         {% endfor %}
                         {% endfor %}
                     </div>
@@ -40,6 +41,7 @@
             {% if session.get('user_email') %}
             <span class="user-email">{{ session.get('user_email') }}</span>
             <a href="{{ url_for('dashboard') }}" class="btn btn-dashboard">Home</a>
+            <a href="{{ url_for('auth.connections') }}" class="btn btn-dashboard">Connections</a>
             <a href="{{ url_for('auth.logout') }}" class="btn btn-logout">Logout</a>
             {% endif %}
         </div>

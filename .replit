@@ -1,11 +1,11 @@
-run = "gunicorn --bind 0.0.0.0:5000 app:app"
+run = "gunicorn --bind 0.0.0.0:5000 --timeout 120 app:app"
 modules = ["python-3.11"]
 
 [nix]
 channel = "stable-23_11"
 
 [deployment]
-run = ["sh", "-c", "gunicorn --bind 0.0.0.0:5000 app:app"]
+run = ["sh", "-c", "gunicorn --bind 0.0.0.0:5000 --timeout 120 app:app"]
 deploymentTarget = "cloudrun"
 
 [[ports]]

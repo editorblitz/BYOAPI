@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}LNG Nominations Tracker - NGI Data Tools{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lng_nominations.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="lngnom" data-user="{{ session.get('user_email', '') }}">
+    <header class="lngnom-top">
+        <h1>LNG Nominations Tracker</h1>
+        <p class="lngnom-sub">First-cycle and latest-cycle scheduled quantities at the 15 feedgas meters behind nine US export terminals, from Entropic Analytics.</p>
+    </header>
+
+    <div class="lngnom-controls">
+        <div class="form-group">
+            <label for="lookback">Lookback</label>
+            <select id="lookback">
+                {% for n in lookback_choices %}
+                <option value="{{ n }}"{% if n == default_lookback %} selected{% endif %}>{{ n }} gas days</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="unit">Volumes in</label>
+            <select id="unit">
+                <option value="bcfd" selected>Bcf/d</option>
+                <option value="mdth">MDth (thousand Dth)</option>
+                <option value="dth">Dth</option>
+            </select>
+        </div>
+        <div class="form-group" id="heatField">
+            <label for="heat">Heat content (Dth per Mcf)</label>
+            <input id="heat" type="text" inputmode="decimal" value="{{ default_heat_content }}">
+        </div>
+        <div class="form-group">
+            <label for="latestDay">Latest gas day</label>
+            <select id="latestDay" title="Which gas day the tracker, grid and chart treat as latest. Auto is today in Central time.">
+                <option value="auto" selected>Auto (today, Central time)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>&nbsp;</label>
+            <button type="button" class="btn btn-primary" id="refresh">Refresh</button>
+        </div>
+        <div class="lngnom-status" id="status" aria-live="polite"></div>
+    </div>
+
+    <section class="lngnom-panel">
+        <div class="lngnom-head">
+            <div>
+                <div class="lngnom-eyebrow">Daily tracker</div>
+                <h2>US LNG terminal nominations</h2>
+            </div>
+            <div class="lngnom-inline">
+                <div class="lngnom-hint" id="dashDays"></div>
+                <button type="button" class="lngnom-copy" id="copyTableBtn">Copy Table</button>
+            </div>
+        </div>
+        <div class="lngnom-tablewrap"><table id="dashTable"></table></div>
+        <p class="lngnom-note">Latest is the most recently posted cycle for that gas day. First cycle is Timely (NAESB cycle 1) where the pipeline posts standard cycles; for the two hourly Tetco meters at Freeport it is the earliest post of the gas day. Today's row keeps moving until the late cycles post. Terminal tallies sum only the meters that have reported that day.</p>
+    </section>
+
+    <section class="lngnom-panel">
+        <div class="lngnom-head">
+            <div>
+                <div class="lngnom-eyebrow">Decomposition</div>
+                <h2>Where the day/day change came from</h2>
+            </div>
+        </div>
+        <div class="lngnom-twocol" id="decompGrid"></div>
+        <p class="lngnom-note">Prior-day figures are final; today's block is still moving. When the first-cycle signal (b &minus; a) and the intraday revisions (c &minus; b) have opposite signs, revisions offset the first-cycle move, so a small net change can hide a large reversal.</p>
+    </section>
+
+    <section class="lngnom-panel lngnom-heat">
+        <div class="lngnom-head">
+            <div>
+                <div class="lngnom-eyebrow">Revision history</div>
+                <h2>Latest vs first cycle, percent of first, last 7 gas days</h2>
+            </div>
+            <div class="lngnom-hint">Blue: cut from the first cycle. Red: raised. Grey: no post yet or outside the lookback.</div>
+        </div>
+        <div class="lngnom-tablewrap"><table id="heatTable"></table></div>
+    </section>
+
+    <section class="lngnom-panel">
+        <div class="lngnom-head">
+            <div>
+                <div class="lngnom-eyebrow">Trend</div>
+                <h2 id="chartTitle">Fleet feedgas nominations</h2>
+            </div>
+            <div class="lngnom-inline">
+                <label class="lngnom-hint" for="chartTerminal">Terminal</label>
+                <select id="chartTerminal"></select>
+                <button type="button" class="lngnom-copy" id="copyChartData">Copy Chart Data</button>
+            </div>
+        </div>
+        <div id="chart" class="lngnom-chart"></div>
+        <p class="lngnom-note" id="chartNote"></p>
+    </section>
+
+    <section class="lngnom-panel">
+        <div class="lngnom-head">
+            <div>
+                <div class="lngnom-eyebrow">Intraday revisions</div>
+                <h2>Every posted cycle, newest first</h2>
+            </div>
+        </div>
+        <div class="lngnom-feedcontrols">
+            <div class="form-group">
+                <label for="feedTerminal">Terminal</label>
+                <select id="feedTerminal"></select>
+            </div>
+            <div class="form-group">
+                <label for="feedDay">Gas day</label>
+                <select id="feedDay"></select>
+            </div>
+            <div class="form-group">
+                <label for="feedView">View</label>
+                <select id="feedView">
+                    <option value="cycles" selected>Cycle-by-cycle postings</option>
+                    <option value="meters">Meter summary for the day</option>
+                </select>
+            </div>
+            <div class="lngnom-hint" id="feedCount"></div>
+        </div>
+        <div class="lngnom-tablewrap lngnom-feedwrap"><table id="feedTable"></table></div>
+        <details class="lngnom-guide">
+            <summary>Cycle guide</summary>
+            <ul>
+                <li><b>Timely</b>: first nomination, due about 1 p.m. CT the day before gas flows.</li>
+                <li><b>Evening</b>: second chance to nominate, the evening before flow.</li>
+                <li><b>Intraday 1/2/3</b>: same-day revisions, about 10 a.m., 2:30 p.m. and 7 p.m. CT.</li>
+                <li><b>INTRDY_hhmm, TD1 to TD11, LATE_hhmm</b>: pipeline-specific hourly reposts. Tetco and Gulf South repost hourly, which is why Freeport shows so many rows.</li>
+                <li><b>Post, Retro, EOD, Final</b>: after-the-fact true-ups of the gas day.</li>
+                <li>&Delta; compares each posting to the same meter's previous post for that gas day. &Delta; of 0 means reposted unchanged; a blank &Delta; is the first post of the day.</li>
+            </ul>
+        </details>
+    </section>
+
+    <p class="lngnom-foot" id="foot"></p>
+</div>
+
+{# System log: the same bottom drawer the other tools have, styled in
+   lng_nominations.css because this page does not load Tailwind. #}
+<div class="lngnom-log">
+    <div id="logDrawer" class="lngnom-log-drawer">
+        <div id="logContent" class="lngnom-log-content"></div>
+    </div>
+    <button type="button" id="logToggle" class="lngnom-log-bar" aria-expanded="false" aria-controls="logDrawer">
+        <span class="lngnom-log-left">
+            <span id="statusDot" class="lngnom-log-dot"></span>
+            <span id="statusLabel" class="lngnom-log-label">Ready</span>
+            <span class="lngnom-log-sep"></span>
+            <span id="lastLogMsg" class="lngnom-log-last">System ready</span>
+        </span>
+        <svg id="logArrow" class="lngnom-log-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    </button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lng_nominations.js') }}"></script>
+{% endblock %}

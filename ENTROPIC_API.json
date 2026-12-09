@@ -1,0 +1,3601 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Entropic Analytics API",
+    "version": "1.0.0 (v0)",
+    "description": "Documentation for API endpoints of Entropic Analytics"
+  },
+  "paths": {
+    "/v0/flows/": {
+      "get": {
+        "operationId": "flows_list",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cycle",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_direction",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subdataset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "flows"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedFlowList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/flows-by-cycle/": {
+      "get": {
+        "operationId": "flows_by_cycle_list",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cycle",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_direction",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subdataset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "flows-by-cycle"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedFlowByCycleList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/flows-by-cycle/{id}/": {
+      "get": {
+        "operationId": "flows_by_cycle_retrieve",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this flow by cycle.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "flows-by-cycle"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowByCycle"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/flows-by-gas-day/": {
+      "get": {
+        "operationId": "flows_by_gas_day_list",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cycle",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_direction",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subdataset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "flows-by-gas-day"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedFlowByGasDayList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/flows-by-gas-day/{id}/": {
+      "get": {
+        "operationId": "flows_by_gas_day_retrieve",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this flow by gas day.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "flows-by-gas-day"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowByGasDay"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/flows-by-location/": {
+      "get": {
+        "operationId": "flows_by_location_list",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cycle",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "schema": {
+              "type": "string",
+              "nullable": true,
+              "enum": [
+                "change-inventory",
+                "delivery",
+                "flow-forward",
+                "flow-reverse",
+                "injection",
+                "inventory",
+                "net-storage-change",
+                "receipt",
+                "withdrawal"
+              ]
+            },
+            "description": "Prevailing flow direction for the location on this gas day (e.g. receipt, delivery, injection, withdrawal).\n\n* `receipt` - Receipt\n* `delivery` - Delivery\n* `injection` - Injection\n* `withdrawal` - Withdrawal\n* `flow-forward` - Flow Forward\n* `flow-reverse` - Flow Reverse\n* `inventory` - Inventory\n* `change-inventory` - Change Inventory\n* `net-storage-change` - Net Storage Change"
+          },
+          {
+            "in": "query",
+            "name": "end_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subdataset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "flows-by-location"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedFlowByLocationList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/flows-by-location/{id}/": {
+      "get": {
+        "operationId": "flows_by_location_retrieve",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this flow by location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "flows-by-location"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowByLocation"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/flows/{id}/": {
+      "get": {
+        "operationId": "flows_retrieve",
+        "description": "Customer flow endpoints",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this flow.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "flows"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Flow"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/": {
+      "get": {
+        "operationId": "pipelines_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ferc_code",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline_group",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedPipelineList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/{id}/": {
+      "get": {
+        "operationId": "pipelines_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this pipeline.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pipeline"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/cycles/": {
+      "get": {
+        "operationId": "pipelines_cycles_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCycleList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/cycles/{id}/": {
+      "get": {
+        "operationId": "pipelines_cycles_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this Cycle.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cycle"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/directions/": {
+      "get": {
+        "operationId": "pipelines_directions_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedDirectionList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/directions/{id}/": {
+      "get": {
+        "operationId": "pipelines_directions_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this direction.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Direction"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/location-aliases/": {
+      "get": {
+        "operationId": "pipelines_location_aliases_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_active",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline_calls_location",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subdataset",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedLocationAliasList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/location-aliases/{id}/": {
+      "get": {
+        "operationId": "pipelines_location_aliases_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this Location alias.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationAlias"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/location-directions/": {
+      "get": {
+        "operationId": "pipelines_location_directions_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "data_reference_number",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "proprietary_id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedLocationDirectionList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/location-directions/{id}/": {
+      "get": {
+        "operationId": "pipelines_location_directions_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this location direction.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationDirection"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/location-types/": {
+      "get": {
+        "operationId": "pipelines_location_types_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedLocationTypeList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/location-types/{id}/": {
+      "get": {
+        "operationId": "pipelines_location_types_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this location type.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/locations/": {
+      "get": {
+        "operationId": "pipelines_locations_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "country",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "county",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_type",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locations_ldd_id",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedLocationList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/locations-ldd/": {
+      "get": {
+        "operationId": "pipelines_locations_ldd_list",
+        "description": "The Locations we have that came from an LDD (pipeline location data\ndownload), flattened with their LocationData + Pipeline rows, one per\nLocation that has an associated LocationData record. Locations without\nLDD-sourced data are not included here.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_data_id",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location_id",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline_id",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline_name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedLocationsLddList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/locations-ldd/{id}/": {
+      "get": {
+        "operationId": "pipelines_locations_ldd_retrieve",
+        "description": "The Locations we have that came from an LDD (pipeline location data\ndownload), flattened with their LocationData + Pipeline rows, one per\nLocation that has an associated LocationData record. Locations without\nLDD-sourced data are not included here.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationsLdd"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/locations/{id}/": {
+      "get": {
+        "operationId": "pipelines_locations_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/notices/": {
+      "get": {
+        "operationId": "pipelines_notices_list",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "critical",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The pagination cursor value.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_effective_at",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_posted_at",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "notice_type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pipeline",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "required_response",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_effective_at",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_posted_at",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subdataset",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedNoticeReadList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/pipelines/notices/{id}/": {
+      "get": {
+        "operationId": "pipelines_notices_retrieve",
+        "description": "list + retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this Notice.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "pipelines"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeRead"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/supply-demand/national/current/": {
+      "get": {
+        "operationId": "supply_demand_national_current_list",
+        "description": "list only viewset",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gas_day_after",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gas_day_before",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metric",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "supply-demand"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelOutputCurrent"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/v0/supply-demand/national/history/": {
+      "get": {
+        "operationId": "supply_demand_national_history_list",
+        "description": "list only viewset",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "as_of_gas_day",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "batch_run_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cycle",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gas_day_after",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gas_day_before",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metric",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "supply-demand"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedModelOutputHistoricalList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BasisEnum": {
+        "enum": [
+          "forecast",
+          "estimate",
+          "calibrated"
+        ],
+        "type": "string",
+        "description": "* `forecast` - Forecast\n* `estimate` - Estimate\n* `calibrated` - Calibrated"
+      },
+      "BlankEnum": {
+        "enum": [
+          ""
+        ]
+      },
+      "Cycle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "is_standard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "Direction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "sign": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignEnum"
+              }
+            ],
+            "description": "Polarity (+1 or -1) multiplied against capacities in the fact tables so inflow and outflow net correctly.\n\n* `1` - +1\n* `-1` - -1",
+            "minimum": -32768,
+            "maximum": 32767
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "name",
+          "updated_at"
+        ]
+      },
+      "DirectionEnum": {
+        "enum": [
+          "receipt",
+          "delivery",
+          "injection",
+          "withdrawal",
+          "flow-forward",
+          "flow-reverse",
+          "inventory",
+          "change-inventory",
+          "net-storage-change"
+        ],
+        "type": "string",
+        "description": "* `receipt` - Receipt\n* `delivery` - Delivery\n* `injection` - Injection\n* `withdrawal` - Withdrawal\n* `flow-forward` - Flow Forward\n* `flow-reverse` - Flow Reverse\n* `inventory` - Inventory\n* `change-inventory` - Change Inventory\n* `net-storage-change` - Net Storage Change"
+      },
+      "Flow": {
+        "type": "object",
+        "description": "Expose ``gas_day`` as a date on serializers backed by the DateTimeField.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "gas_day": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_file": {
+            "type": "string",
+            "readOnly": true
+          },
+          "transformed_files": {
+            "type": "string",
+            "readOnly": true
+          },
+          "pipeline": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "subdataset": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "extract_file": {
+            "type": "integer",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "location_direction": {
+            "type": "integer",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "job": {
+            "type": "integer",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "step": {
+            "type": "integer",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "ngi_cycle": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "ngi_direction": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "ngi_location_lookup_mode": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "location_name": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "location_proprietary_id": {
+            "type": "string",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "flow_indicator": {
+            "type": "string",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "design_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operating_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "total_scheduled_quantity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operationally_available_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "interruptible": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "all_quantity_available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "original_unit": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OriginalUnitEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "pipeline_calls_location": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "cycle": {
+            "type": "integer",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "cycle",
+          "flow_indicator",
+          "gas_day",
+          "id",
+          "location_name",
+          "location_proprietary_id",
+          "ngi_cycle",
+          "ngi_direction",
+          "ngi_location_lookup_mode",
+          "pipeline",
+          "source_file",
+          "subdataset",
+          "transformed_files",
+          "updated_at"
+        ]
+      },
+      "FlowByCycle": {
+        "type": "object",
+        "description": "Expose ``gas_day`` as a date on serializers backed by the DateTimeField.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "gas_day": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_file": {
+            "type": "string",
+            "readOnly": true
+          },
+          "transformed_files": {
+            "type": "string",
+            "readOnly": true
+          },
+          "design_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operating_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "total_scheduled_quantity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operationally_available_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "interruptible": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "all_quantity_available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "original_unit": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OriginalUnitEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "derived_fields": {},
+          "extract_file": {
+            "type": "integer",
+            "nullable": true
+          },
+          "pipeline": {
+            "type": "integer"
+          },
+          "cycle": {
+            "type": "integer"
+          },
+          "subdataset": {
+            "type": "integer"
+          },
+          "location_direction": {
+            "type": "integer"
+          },
+          "job": {
+            "type": "integer",
+            "nullable": true
+          },
+          "step": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "created_at",
+          "cycle",
+          "gas_day",
+          "id",
+          "location_direction",
+          "pipeline",
+          "source_file",
+          "subdataset",
+          "transformed_files",
+          "updated_at"
+        ]
+      },
+      "FlowByGasDay": {
+        "type": "object",
+        "description": "Expose ``gas_day`` as a date on serializers backed by the DateTimeField.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "gas_day": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_file": {
+            "type": "string",
+            "readOnly": true
+          },
+          "transformed_files": {
+            "type": "string",
+            "readOnly": true
+          },
+          "design_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operating_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "total_scheduled_quantity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operationally_available_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "interruptible": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "all_quantity_available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "original_unit": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OriginalUnitEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "derived_fields": {},
+          "no_notice_quantity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "scheduled_with_no_notice": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "extract_file": {
+            "type": "integer",
+            "nullable": true
+          },
+          "pipeline": {
+            "type": "integer"
+          },
+          "cycle": {
+            "type": "integer"
+          },
+          "subdataset": {
+            "type": "integer"
+          },
+          "location_direction": {
+            "type": "integer"
+          },
+          "job": {
+            "type": "integer",
+            "nullable": true
+          },
+          "step": {
+            "type": "integer",
+            "nullable": true
+          },
+          "no_notice": {
+            "type": "integer",
+            "nullable": true
+          },
+          "no_notice_job": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "created_at",
+          "cycle",
+          "gas_day",
+          "id",
+          "location_direction",
+          "pipeline",
+          "source_file",
+          "subdataset",
+          "transformed_files",
+          "updated_at"
+        ]
+      },
+      "FlowByLocation": {
+        "type": "object",
+        "description": "Expose ``gas_day`` as a date on serializers backed by the DateTimeField.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "gas_day": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_file": {
+            "type": "string",
+            "readOnly": true
+          },
+          "transformed_files": {
+            "type": "string",
+            "readOnly": true
+          },
+          "design_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operating_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "total_scheduled_quantity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "operationally_available_capacity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "interruptible": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "all_quantity_available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "original_unit": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OriginalUnitEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "direction": {
+            "nullable": true,
+            "description": "Prevailing flow direction for the location on this gas day (e.g. receipt, delivery, injection, withdrawal).\n\n* `receipt` - Receipt\n* `delivery` - Delivery\n* `injection` - Injection\n* `withdrawal` - Withdrawal\n* `flow-forward` - Flow Forward\n* `flow-reverse` - Flow Reverse\n* `inventory` - Inventory\n* `change-inventory` - Change Inventory\n* `net-storage-change` - Net Storage Change",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DirectionEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "derived_fields": {},
+          "no_notice_quantity": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "scheduled_with_no_notice": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": -9223372036854775808,
+            "format": "int64",
+            "nullable": true
+          },
+          "extract_file": {
+            "type": "integer",
+            "nullable": true
+          },
+          "pipeline": {
+            "type": "integer"
+          },
+          "cycle": {
+            "type": "integer"
+          },
+          "subdataset": {
+            "type": "integer"
+          },
+          "job": {
+            "type": "integer",
+            "nullable": true
+          },
+          "step": {
+            "type": "integer",
+            "nullable": true
+          },
+          "location": {
+            "type": "integer"
+          },
+          "no_notice_job": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "created_at",
+          "cycle",
+          "gas_day",
+          "id",
+          "location",
+          "pipeline",
+          "source_file",
+          "subdataset",
+          "transformed_files",
+          "updated_at"
+        ]
+      },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "county": {
+            "type": "string",
+            "readOnly": true
+          },
+          "state": {
+            "type": "string",
+            "readOnly": true
+          },
+          "country": {
+            "type": "string",
+            "readOnly": true
+          },
+          "locations_ldd_id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "latitude": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,2}(?:\\.\\d{0,6})?$",
+            "nullable": true,
+            "description": "Latitude in decimal degrees, e.g. 42.36"
+          },
+          "longitude": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "nullable": true,
+            "description": "Longitude in decimal degrees, e.g. -71.06"
+          },
+          "best_sample": {
+            "type": "boolean"
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "pipeline": {
+            "type": "integer"
+          },
+          "connecting_location": {
+            "type": "integer",
+            "nullable": true
+          },
+          "location_type": {
+            "type": "integer",
+            "nullable": true
+          },
+          "functional_location_type": {
+            "type": "integer",
+            "nullable": true
+          },
+          "connecting_party": {
+            "type": "integer",
+            "nullable": true
+          },
+          "naics": {
+            "type": "integer",
+            "nullable": true
+          },
+          "segment": {
+            "type": "integer",
+            "nullable": true
+          },
+          "tariff_zone": {
+            "type": "integer",
+            "nullable": true
+          },
+          "power_plant": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "country",
+          "county",
+          "created_at",
+          "id",
+          "locations_ldd_id",
+          "name",
+          "pipeline",
+          "state",
+          "updated_at"
+        ]
+      },
+      "LocationAlias": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "pipeline_calls_location": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "pipeline_calls_location_normalized": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "ignore_lookup": {
+            "type": "boolean",
+            "description": "When set, flow load will not use this alias to resolve a location direction."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "location_data": {
+            "type": "integer",
+            "nullable": true
+          },
+          "subdataset": {
+            "type": "integer"
+          },
+          "location": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "location",
+          "pipeline_calls_location",
+          "pipeline_calls_location_normalized",
+          "subdataset",
+          "updated_at"
+        ]
+      },
+      "LocationDirection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "pipeline": {
+            "type": "string",
+            "readOnly": true
+          },
+          "proprietary_id": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "data_reference_number": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "ignore_lookup": {
+            "type": "boolean",
+            "description": "When set, flow load will not match this row by proprietary id (alias-based resolution is unchanged)."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "location": {
+            "type": "integer"
+          },
+          "direction": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created_at",
+          "direction",
+          "id",
+          "location",
+          "pipeline",
+          "updated_at"
+        ]
+      },
+      "LocationType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "name",
+          "updated_at"
+        ]
+      },
+      "LocationsLdd": {
+        "type": "object",
+        "description": "Flattens a Location we have from an LDD + its LocationData + its Pipeline\ninto one row. Built off Location since it holds direct FKs to both.",
+        "properties": {
+          "location_data_id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "location_id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "pipeline_id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "pipeline_name": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "county": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "ngi_direction": {
+            "type": "string",
+            "readOnly": true
+          },
+          "flow_indicator": {
+            "type": "string",
+            "readOnly": true
+          },
+          "up_down_indicator": {
+            "type": "boolean",
+            "readOnly": true,
+            "nullable": true
+          },
+          "up_down_id": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "up_down_name": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "up_down_location_name": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "up_down_proprietary_id": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "up_down_company_identifier": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "location_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "company_identifier": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "location_proprietary_id": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "location_data_reference_number": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "location_type": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "receipts_location_zone": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "deliveries_location_zone": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "segment_number": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "location_status": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "posted_at": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "company_identifier",
+          "country",
+          "county",
+          "created_at",
+          "deliveries_location_zone",
+          "flow_indicator",
+          "location_data_id",
+          "location_data_reference_number",
+          "location_id",
+          "location_name",
+          "location_proprietary_id",
+          "location_status",
+          "location_type",
+          "ngi_direction",
+          "pipeline_id",
+          "pipeline_name",
+          "posted_at",
+          "receipts_location_zone",
+          "segment_number",
+          "state",
+          "up_down_company_identifier",
+          "up_down_id",
+          "up_down_indicator",
+          "up_down_location_name",
+          "up_down_name",
+          "up_down_proprietary_id",
+          "updated_at"
+        ]
+      },
+      "ModelOutputCurrent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,6})?$"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/BasisEnum"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "truing_adjustment": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "nomination_sample": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "effective_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entity": {
+            "type": "integer"
+          },
+          "metric": {
+            "type": "integer"
+          },
+          "batch_run": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "basis",
+          "batch_run",
+          "effective_at",
+          "entity",
+          "horizon_days",
+          "id",
+          "metric",
+          "target_date",
+          "value"
+        ]
+      },
+      "ModelOutputHistorical": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,6})?$"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/BasisEnum"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": -2147483648
+          },
+          "truing_adjustment": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "nomination_sample": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,12}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "effective_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entity": {
+            "type": "integer"
+          },
+          "metric": {
+            "type": "integer"
+          },
+          "batch_run": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "basis",
+          "batch_run",
+          "entity",
+          "horizon_days",
+          "id",
+          "metric",
+          "target_date",
+          "value"
+        ]
+      },
+      "NoticeRead": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "pipeline": {
+            "type": "string",
+            "readOnly": true
+          },
+          "subdataset": {
+            "type": "string",
+            "readOnly": true
+          },
+          "notice_type": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "notice_type_2": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "effective_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "responded_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "notice_id": {
+            "type": "string",
+            "description": "The notice identifier published by the pipeline. Some pipelines do not publish notice identifiers (currently Black Hills Shoshone (SHO) critical and non-critical notices); for those, Entropic Analytics generates one from the notice's posting time in the pipeline's local time (YYYYMMDDHHMMSS). Generated identifiers are not recognized by the pipeline.",
+            "maxLength": 64
+          },
+          "prior_notice_id": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "notice_status_description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "required_response": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "critical": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "notice_id",
+          "notice_type",
+          "pipeline",
+          "subdataset",
+          "subject",
+          "updated_at"
+        ]
+      },
+      "NullEnum": {
+        "enum": [
+          null
+        ]
+      },
+      "OriginalUnitEnum": {
+        "enum": [
+          "MMBtu",
+          "Dth",
+          "Mdth",
+          "GJ",
+          "TJ",
+          "e3m3",
+          "MCF",
+          "MMCF",
+          "BCF"
+        ],
+        "type": "string",
+        "description": "* `MMBtu` - Million British Thermal Units\n* `Dth` - Dekatherm\n* `Mdth` - Thousand Dekatherms\n* `GJ` - Gigajoule\n* `TJ` - Terajoule\n* `e3m3` - Thousand Cubic Meters\n* `MCF` - Thousand Cubic Feet\n* `MMCF` - Million Cubic Feet\n* `BCF` - Billion Cubic Feet"
+      },
+      "PaginatedCycleList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cycle"
+            }
+          }
+        }
+      },
+      "PaginatedDirectionList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Direction"
+            }
+          }
+        }
+      },
+      "PaginatedFlowByCycleList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowByCycle"
+            }
+          }
+        }
+      },
+      "PaginatedFlowByGasDayList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowByGasDay"
+            }
+          }
+        }
+      },
+      "PaginatedFlowByLocationList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowByLocation"
+            }
+          }
+        }
+      },
+      "PaginatedFlowList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Flow"
+            }
+          }
+        }
+      },
+      "PaginatedLocationAliasList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationAlias"
+            }
+          }
+        }
+      },
+      "PaginatedLocationDirectionList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationDirection"
+            }
+          }
+        }
+      },
+      "PaginatedLocationList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Location"
+            }
+          }
+        }
+      },
+      "PaginatedLocationTypeList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationType"
+            }
+          }
+        }
+      },
+      "PaginatedLocationsLddList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationsLdd"
+            }
+          }
+        }
+      },
+      "PaginatedModelOutputHistoricalList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ModelOutputHistorical"
+        }
+      },
+      "PaginatedNoticeReadList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeRead"
+            }
+          }
+        }
+      },
+      "PaginatedPipelineList": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          },
+          "estimated_count": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Roughly how many rows match. It is not exact. Keep paging until `next` is null rather than using this to work out when you are done."
+          },
+          "estimated_pages": {
+            "type": "integer",
+            "nullable": true,
+            "description": "estimated_count divided by the page size in use."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pipeline"
+            }
+          }
+        }
+      },
+      "Pipeline": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "cycles": {
+            "type": "string",
+            "readOnly": true
+          },
+          "subdatasets": {
+            "type": "string",
+            "readOnly": true
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "name": {
+            "type": "string"
+          },
+          "ferc_code": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": -2147483648,
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 200
+          },
+          "pipeline_group": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "short_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64
+          },
+          "cycle_required": {
+            "type": "boolean"
+          },
+          "interstate_ind": {
+            "type": "boolean",
+            "description": "True for interstate/reporting pipelines, False for intrastate/non-reporting. Reporting intrastates (e.g. California) are treated as interstate."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "code",
+          "created_at",
+          "cycles",
+          "id",
+          "name",
+          "pipeline_group",
+          "subdatasets",
+          "updated_at",
+          "url"
+        ]
+      },
+      "SignEnum": {
+        "enum": [
+          1,
+          -1
+        ],
+        "type": "integer",
+        "description": "* `1` - +1\n* `-1` - -1"
+      }
+    },
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Secure-sessionid"
+      },
+      "tokenAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Token-based authentication with required prefix \"Token\""
+      }
+    }
+  }
+}

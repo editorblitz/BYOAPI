@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Connections - NGI Data Tools{% endblock %}
+
+{% block content %}
+<div class="connections-page">
+    <h1>Connections</h1>
+    <p class="connections-intro">The data sources this session can read. Your keys are encrypted on the server and are never shown again after you enter them.</p>
+
+    <section class="connection-card">
+        <div class="connection-head">
+            <h2>NGI Data Services</h2>
+            <span class="connection-status connected">Connected</span>
+        </div>
+        <p class="connection-detail">Signed in as {{ session.get('user_email') }}. This is your login; to change it, log out and sign in again.</p>
+    </section>
+
+    <section class="connection-card">
+        <div class="connection-head">
+            <h2>Entropic Analytics</h2>
+            {% if connections.entropic %}
+            <span class="connection-status connected">Connected</span>
+            {% else %}
+            <span class="connection-status">Not connected</span>
+            {% endif %}
+        </div>
+
+        {% if connections.entropic %}
+        <p class="connection-detail">Pipeline flow tools can use your Entropic token{% if remembered %}, and it is remembered on this device along with your login{% else %} until this session ends{% endif %}.</p>
+        {% else %}
+        <p class="connection-detail">Optional. Add your Entropic API token to use the pipeline flow tools. {% if remembered %}It will be remembered on this device along with your login.{% else %}It lasts until this session ends; tick "Remember me" at login to keep it on this device.{% endif %}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('auth.connect_entropic') }}" autocomplete="off" class="connection-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+            <div class="form-group">
+                <label for="entropic_token">{% if connections.entropic %}Replace token{% else %}Entropic API token{% endif %}</label>
+                {# A masked text field, not type="password": browser password managers would
+                   otherwise save the token as a second login for this site and offer it on
+                   the NGI login form. #}
+                <input
+                    type="text"
+                    id="entropic_token"
+                    name="entropic_token"
+                    class="masked-input"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="Paste your Entropic API token"
+                    required
+                >
+            </div>
+            <button type="submit" class="btn btn-primary">{% if connections.entropic %}Replace token{% else %}Connect{% endif %}</button>
+        </form>
+
+        {% if connections.entropic %}
+        <form method="POST" action="{{ url_for('auth.disconnect_entropic') }}" class="connection-disconnect">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-dashboard">Disconnect Entropic</button>
+        </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -248,6 +248,7 @@ const CustomDataChart = {
             this.rerenderChart();
         });
         document.getElementById('xAxisLabelMode').addEventListener('change', () => this.rerenderChart());
+        document.getElementById('xAxisLabelAngle').addEventListener('change', () => this.rerenderChart());
         document.getElementById('trimForIntervalCheckbox').addEventListener('change', () => this.rerenderChart());
         const xPadSlider = document.getElementById('xAxisPadding');
         const xPadReadout = document.getElementById('xAxisPaddingValue');
@@ -1091,7 +1092,7 @@ const CustomDataChart = {
         'hideYearCheckbox', 'hideMonthCheckbox', 'hideDayCheckbox', 'monthOnlyCheckbox',
         'showYearUnderJanCheckbox', 'showYearUnderJanuaryCheckbox',
         'connectGapsCheckbox', 'hideLegendCheckbox', 'trimForIntervalCheckbox',
-        'xAxisLabelMode', 'xAxisPadding', 'legendPadding',
+        'xAxisLabelMode', 'xAxisLabelAngle', 'xAxisPadding', 'legendPadding',
         'xRangeFrom', 'xRangeTo',
         'yAxisLabelInput', 'yAxisPrefix', 'yAxisDecimals', 'yAxisDivisor',
         'yAxisLabelRightInput', 'yAxisLeftDivisor', 'yAxisLeftDecimals',
@@ -1343,8 +1344,8 @@ const CustomDataChart = {
         const fixed = Math.abs(value).toFixed(yFmt.decimals);
         const parts = fixed.split('.');
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-        // Sign after the prefix ($-0.500) matches the other chart generators.
-        return yFmt.prefix + (value < 0 ? '-' : '') + parts.join('.');
+        // Sign goes before the prefix: -$1.000, not $-1.000 (NGI style).
+        return (value < 0 && Number(fixed) !== 0 ? '-' : '') + yFmt.prefix + parts.join('.');
     },
 
     // Aspect toggle (Entropic pages): swaps display height + export size,
@@ -1534,7 +1535,11 @@ const CustomDataChart = {
         // forward charts): always level when stacking the year under labels,
         // and for monthly axes once any part is hidden. Full daily dates and
         // categories rotate 45.
-        const rotateLabels = (monthOnly || showYearUnderJan || (data.xKind === 'monthly' && compact)) ? 0 : 45;
+        // The Label angle control overrides this for any label type.
+        const angleEl = document.getElementById('xAxisLabelAngle');
+        const angleMode = angleEl ? angleEl.value : 'auto';
+        const autoRotate = (monthOnly || showYearUnderJan || (data.xKind === 'monthly' && compact)) ? 0 : 45;
+        const rotateLabels = angleMode === 'level' ? 0 : angleMode === 'diagonal' ? 45 : autoRotate;
         const horizontal = rotateLabels === 0;
 
         const self = this;

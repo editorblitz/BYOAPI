@@ -170,6 +170,7 @@ const CustomDataChart = {
         });
         document.getElementById('yAxisLeftDivisor').addEventListener('change', () => this.rerenderChart());
         document.getElementById('yAxisLeftDecimals').addEventListener('input', () => this.rerenderChart());
+        document.getElementById('yAxisLeftPrefix').addEventListener('input', () => this.rerenderChart());
         document.getElementById('applyYAxisRightBtn').addEventListener('click', () => this.applyYAxisRight());
         document.getElementById('resetYAxisRightBtn').addEventListener('click', () => this.resetYAxisRight());
         ['yAxisRightMin', 'yAxisRightMax'].forEach(id => {
@@ -217,6 +218,7 @@ const CustomDataChart = {
             this.rerenderChart();
         });
         document.getElementById('xAxisLabelMode').addEventListener('change', () => this.rerenderChart());
+        document.getElementById('xAxisLabelAngle').addEventListener('change', () => this.rerenderChart());
         document.getElementById('trimForIntervalCheckbox').addEventListener('change', () => this.rerenderChart());
         const xPadSlider = document.getElementById('xAxisPadding');
         const xPadReadout = document.getElementById('xAxisPaddingValue');
@@ -1085,10 +1087,10 @@ const CustomDataChart = {
         'hideYearCheckbox', 'hideMonthCheckbox', 'hideDayCheckbox', 'monthOnlyCheckbox',
         'showYearUnderJanCheckbox', 'showYearUnderJanuaryCheckbox',
         'connectGapsCheckbox', 'hideLegendCheckbox', 'trimForIntervalCheckbox',
-        'xAxisLabelMode', 'xAxisPadding', 'legendPadding',
+        'xAxisLabelMode', 'xAxisLabelAngle', 'xAxisPadding', 'legendPadding',
         'xRangeFrom', 'xRangeTo',
         'yAxisLabelInput', 'yAxisPrefix', 'yAxisDecimals',
-        'yAxisLabelRightInput', 'yAxisLeftDivisor', 'yAxisLeftDecimals',
+        'yAxisLabelRightInput', 'yAxisLeftDivisor', 'yAxisLeftDecimals', 'yAxisLeftPrefix',
         'aspectRatioSelect'
     ],
 
@@ -1448,6 +1450,8 @@ const CustomDataChart = {
         const useRightAxis = hasBars && hasLines;
         const leftDivisor = this.getLeftDivisor();
         const leftDecimals = this.getLeftDecimals();
+        const leftPrefixEl = document.getElementById('yAxisLeftPrefix');
+        const leftPrefix = leftPrefixEl ? leftPrefixEl.value : '';
         const series = data.headers.map((name, idx) => {
             const item = this.seriesList[idx];
             const seriesColor = item ? item.color : this.colorPalette[idx % this.colorPalette.length];
@@ -1626,13 +1630,22 @@ const CustomDataChart = {
         // forward charts): always level when stacking the year under labels,
         // and for monthly axes once any part is hidden. Full daily dates and
         // categories rotate 45.
-        const rotateLabels = (monthOnly || showYearUnderJan || (data.xKind === 'monthly' && compact)) ? 0 : 45;
+        // The Label angle control overrides this for any label type.
+        const angleEl = document.getElementById('xAxisLabelAngle');
+        const angleMode = angleEl ? angleEl.value : 'auto';
+        const autoRotate = (monthOnly || showYearUnderJan || (data.xKind === 'monthly' && compact)) ? 0 : 45;
+        const rotateLabels = angleMode === 'level' ? 0 : angleMode === 'diagonal' ? 45 : autoRotate;
         const horizontal = rotateLabels === 0;
 
-        // Left axis (bars): plain numbers with the left decimals setting.
+        // Left axis (bars): the left decimals setting plus an optional prefix.
         // Right axis (line): uses the Number format controls (prefix + decimals).
+        // Sign goes before the prefix: -$1.000, not $-1.000 (NGI style).
+        const fmtLeft = function(value) {
+            const abs = Math.abs(value).toFixed(leftDecimals);
+            return (value < 0 && Number(abs) !== 0 ? '-' : '') + leftPrefix + abs;
+        };
         const leftTickFormatter = function(value) {
-            const text = value.toFixed(leftDecimals);
+            const text = fmtLeft(value);
             if (value < 0) return `{red|${text}}`;
             return text;
         };
@@ -1772,7 +1785,7 @@ const CustomDataChart = {
                     params.forEach(p => {
                         if (p.value !== null && p.value !== undefined) {
                             const valText = roles[p.seriesIndex] === 'bar'
-                                ? p.value.toFixed(leftDecimals)
+                                ? fmtLeft(p.value)
                                 : fmtRight(p.value);
                             html += `<br/><span style="display:inline-block;width:10px;height:10px;background:${p.color};margin-right:5px;border-radius:50%;"></span>${p.seriesName}: ${valText}`;
                         }

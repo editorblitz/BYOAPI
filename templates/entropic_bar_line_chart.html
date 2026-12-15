@@ -346,6 +346,14 @@
                                             <span>Month only, level (tick at 1st of month)</span>
                                         </label>
                                     </div>
+                                    <div class="mt-3">
+                                        <span class="field-label block mb-1">Label angle</span>
+                                        <select id="xAxisLabelAngle" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Auto keeps simplified date labels level and slants full dates and plain-text labels. Level or Diagonal forces one for any label type.">
+                                            <option value="auto" selected>Auto (default)</option>
+                                            <option value="level">Level (horizontal)</option>
+                                            <option value="diagonal">Diagonal (45&deg;)</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </details>
@@ -368,6 +376,8 @@
                                                 <option value="1000">thousands (&divide;1,000)</option>
                                                 <option value="1000000" selected>millions (&divide;1,000,000)</option>
                                             </select>
+                                            <input type="text" id="yAxisLeftPrefix" value="" class="w-10 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Prefix shown before each left-axis value (e.g. $ when the bars are prices). Leave blank for none.">
+                                            <span>prefix,</span>
                                             <input type="number" id="yAxisLeftDecimals" value="1" min="0" max="6" step="1" class="w-12 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Decimal places on left-axis values">
                                             <span>decimals</span>
                                         </div>

@@ -53,6 +53,20 @@ def daily_spot_spread_chart_page():
     return render_template('daily_spot_spread_chart.html')
 
 
+@quick_charts_bp.route('/forward-spread-chart')
+@require_api_creds
+def forward_spread_chart_page():
+    """Render the Forward Spread Chart page (two-location spread for one contract month over trade dates)."""
+    return render_template('forward_spread_chart.html')
+
+
+@quick_charts_bp.route('/forward-curve-spread-chart')
+@require_api_creds
+def forward_curve_spread_chart_page():
+    """Render the Forward Curve Spread Chart page (two-location spread across the curve, one line per trade date)."""
+    return render_template('forward_curve_spread_chart.html')
+
+
 @quick_charts_bp.route('/daily-highlow-charts')
 @require_api_creds
 def daily_highlow_charts_page():
@@ -132,7 +146,7 @@ def entropic_line_chart_page():
 @quick_charts_bp.route('/entropic-bar-line-chart')
 @require_api_creds
 def entropic_bar_line_chart_page():
-    """Render the Entropic Bar/Line Chart page (stacked bars + line on a second axis)."""
+    """Render the Entropic Bar/Line Chart page (stacked bars + lines, each on the left or right axis)."""
     return render_template('entropic_bar_line_chart.html', line_chart_config={
         'page_name': 'Entropic Bar/Line Chart',
         'show_ngi_tip': False,

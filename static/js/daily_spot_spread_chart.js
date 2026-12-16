@@ -8,11 +8,7 @@ const DailySpotSpreadChart = {
     currentLocation1Name: '',
     currentLocation2Name: '',
     lastApiResponse: null,
-    customTitle: null,         // { line1, line2 } or null for auto
-    customSourcePrefix: null,  // 'Source:' or 'Note:' or null for default
-    customSourceText: null,    // editable rest of source line, or null for default
 
-    DEFAULT_SOURCE_PREFIX: 'Source:',
     DEFAULT_SOURCE_TEXT: "NGI's Daily Gas Price Index",
 
     locations: {
@@ -325,80 +321,25 @@ const DailySpotSpreadChart = {
     bindEvents: function() {
         document.getElementById('regionSelect1').addEventListener('change', () => this.updateLocations(1));
         document.getElementById('regionSelect2').addEventListener('change', () => this.updateLocations(2));
-        document.getElementById('generateBtn').addEventListener('click', () => this.handleGenerate());
+        document.getElementById('generateBtn').addEventListener('click', () => this.handleGenerate(false));
         document.getElementById('downloadBtn').addEventListener('click', () => this.downloadChart());
-        document.getElementById('updateChartBtn').addEventListener('click', () => this.handleGenerate());
-        document.getElementById('xAxisLabelMode').addEventListener('change', () => {
-            if (this.lastApiResponse) this.renderChart(this.lastApiResponse);
+        DailyChartOptions.bind({
+            rerender: () => { if (this.lastApiResponse) this.renderChart(this.lastApiResponse); },
+            refetch: () => this.handleGenerate(true)
         });
-        document.getElementById('twoLineTitleCheckbox').addEventListener('change', (e) => {
-            const line2 = document.getElementById('titleLine2');
-            line2.classList.toggle('hidden', !e.target.checked);
-            if (e.target.checked && !line2.value) {
-                line2.focus();
-            }
-        });
-        document.getElementById('applyTitleBtn').addEventListener('click', () => this.applyTitle());
-        document.getElementById('applySourceBtn').addEventListener('click', () => this.applySource());
     },
 
-    getDefaultTitle: function() {
-        return `NGI's ${this.currentLocation1Name} to ${this.currentLocation2Name} Price Spread`;
+    // One line when it clears the logo, otherwise the best two-line split
+    // that does (measured in the title font, see chart_title_fit.js).
+    getDefaultTitleParts: function() {
+        const a = this.currentLocation1Name, b = this.currentLocation2Name;
+        return ChartTitleFit.choose(`NGI's ${a} to ${b} Price Spread`, [
+            [`NGI's ${a} to ${b}`, 'Daily Price Spread'],
+            [`NGI's ${a} to`, `${b} Price Spread`]
+        ], 'Arial');
     },
 
-    getTitleText: function() {
-        if (this.customTitle) {
-            if (this.customTitle.line2) return this.customTitle.line1 + '\n' + this.customTitle.line2;
-            return this.customTitle.line1;
-        }
-        return this.getDefaultTitle();
-    },
-
-    getSourcePrefix: function() {
-        return this.customSourcePrefix !== null ? this.customSourcePrefix : this.DEFAULT_SOURCE_PREFIX;
-    },
-
-    getSourceText: function() {
-        return this.customSourceText !== null ? this.customSourceText : this.DEFAULT_SOURCE_TEXT;
-    },
-
-    setupTitleEditor: function() {
-        const twoLineEl = document.getElementById('twoLineTitleCheckbox');
-        const line1El = document.getElementById('titleLine1');
-        const line2El = document.getElementById('titleLine2');
-        if (this.customTitle) {
-            line1El.value = this.customTitle.line1 || '';
-            line2El.value = this.customTitle.line2 || '';
-            twoLineEl.checked = !!this.customTitle.line2;
-        } else {
-            line1El.value = this.getDefaultTitle();
-            line2El.value = '';
-        }
-        line2El.classList.toggle('hidden', !twoLineEl.checked);
-    },
-
-    setupSourceEditor: function() {
-        document.getElementById('sourcePrefixSelect').value = this.getSourcePrefix();
-        document.getElementById('sourceInput').value = this.getSourceText();
-    },
-
-    applyTitle: function() {
-        const twoLine = document.getElementById('twoLineTitleCheckbox').checked;
-        const line1 = document.getElementById('titleLine1').value.trim();
-        const line2 = twoLine ? document.getElementById('titleLine2').value.trim() : '';
-        this.customTitle = { line1, line2 };
-        if (this.lastApiResponse) this.renderChart(this.lastApiResponse);
-        this.log('Title updated.');
-    },
-
-    applySource: function() {
-        this.customSourcePrefix = document.getElementById('sourcePrefixSelect').value;
-        this.customSourceText = document.getElementById('sourceInput').value.trim();
-        if (this.lastApiResponse) this.renderChart(this.lastApiResponse);
-        this.log('Source/Note updated.');
-    },
-
-    handleGenerate: async function() {
+    handleGenerate: async function(preserveCustomizations = false) {
         try {
             const location1 = document.getElementById('locationSelect1').value;
             const location2 = document.getElementById('locationSelect2').value;
@@ -458,17 +399,13 @@ const DailySpotSpreadChart = {
             this.log(`Received ${data.dates.length} spread data points.`);
 
             this.lastApiResponse = data;
-            this.customTitle = null;
-            this.customSourcePrefix = null;
-            this.customSourceText = null;
+            // "Generate Chart" starts from the defaults; "Update" keeps the edits
+            if (!preserveCustomizations) DailyChartOptions.reset();
+            DailyChartOptions.setup({ title: this.getDefaultTitleParts(), source: this.DEFAULT_SOURCE_TEXT });
             this.renderChart(data);
             this.log(`Chart rendered: <strong>750×400px</strong> display (aspect ratio 15:8) • Exports as <strong>828×447px WebP</strong>`);
 
             document.getElementById('downloadBtn').classList.remove('hidden');
-            document.getElementById('dateRangeSection').classList.remove('hidden');
-
-            this.setupTitleEditor();
-            this.setupSourceEditor();
 
             if (data.dates && data.dates.length > 0) {
                 document.getElementById('startDate').value = data.dates[0];
@@ -490,18 +427,21 @@ const DailySpotSpreadChart = {
 
         this.chart = echarts.init(chartDom);
 
-        const limitedAverages = data.averages;
-        const limitedDates = data.dates;
+        // "Trim start for exact intervals" drops leading dates, so it is
+        // applied before anything is measured.
+        const trimFrom = DailyChartOptions.trimFrom(data.dates);
+        const limitedAverages = data.averages.slice(trimFrom);
+        const limitedDates = data.dates.slice(trimFrom);
 
         const validPrices = limitedAverages.filter(price => !isNaN(price) && price !== null);
         const minPrice = Math.min(...validPrices);
         const maxPrice = Math.max(...validPrices);
 
-        const yAxisInput = document.getElementById('yAxisInterval');
-        const customInterval = yAxisInput && yAxisInput.value ? parseFloat(yAxisInput.value) : null;
-        const interval = (customInterval && customInterval > 0) ? customInterval : this.calculateYAxisInterval(minPrice, maxPrice);
-        const adjustedMinPrice = Math.floor(minPrice / interval) * interval;
-        const adjustedMaxPrice = Math.ceil(maxPrice / interval) * interval;
+        // Axis range and interval, with any overrides from the options panel
+        const yBounds = DailyChartOptions.yBounds(minPrice, maxPrice, (lo, hi) => this.calculateYAxisInterval(lo, hi));
+        const interval = yBounds.interval;
+        const adjustedMinPrice = yBounds.min;
+        const adjustedMaxPrice = yBounds.max;
 
         const reformattedDates = limitedDates.map(dateStr => {
             const [year, month, day] = dateStr.split('-');
@@ -512,13 +452,15 @@ const DailySpotSpreadChart = {
             return `${day}-${monthMap[month]}-${year}`;
         });
 
-        const labelModeEl = document.getElementById('xAxisLabelMode');
-        const labelMode = labelModeEl ? labelModeEl.value : 'auto';
-        const labelIndexSet = this.calculateLabelIndices(limitedDates, labelMode);
-
-        const titleText = this.getTitleText();
+        // Title, note and x-axis labels come from the options panel.
+        // A two-line title pushes the divider and plot down a little.
+        const titleText = DailyChartOptions.titleText();
         const isTwoLine = titleText.includes('\n');
         const dividerTop = isTwoLine ? 73 : 63;
+        const noteText = DailyChartOptions.noteText();
+        const xOpts = DailyChartOptions.xAxis(limitedDates);
+        const trimMsg = DailyChartOptions.trimMessage(trimFrom, limitedDates);
+        if (trimMsg) this.log(trimMsg);
         const gridTop = isTwoLine ? '26%' : '22%';
 
         const option = {
@@ -568,12 +510,30 @@ const DailySpotSpreadChart = {
                         }
                     }]
                 },
+                // Optional note line above the source
+                ...(noteText ? [{
+                    type: 'text',
+                    left: '3.5%',
+                    bottom: '7%',
+                    style: {
+                        text: `{bold|Note:} ${noteText}`,
+                        font: '12px Arial',
+                        rich: {
+                            bold: {
+                                fontWeight: 'bold',
+                                fontSize: 12,
+                                fontFamily: 'Arial'
+                            }
+                        },
+                        fill: '#000'
+                    }
+                }] : []),
                 {
                     type: 'text',
                     left: '3.5%',
                     bottom: '1.6%',
                     style: {
-                        text: `{bold|${this.getSourcePrefix()}} ${this.getSourceText()}`,
+                        text: `{bold|Source:} ${DailyChartOptions.sourceText()}`,
                         font: '14px Arial',
                         rich: {
                             bold: {
@@ -596,7 +556,7 @@ const DailySpotSpreadChart = {
                     top: 'middle',
                     rotation: Math.PI / 2,
                     style: {
-                        text: (document.getElementById('yAxisLabel') && document.getElementById('yAxisLabel').value.trim()) || '$US/MMBtu',
+                        text: DailyChartOptions.yLabel(),
                         font: '750 12px Arial',
                         fill: '#000'
                     }
@@ -609,10 +569,12 @@ const DailySpotSpreadChart = {
                 }
             },
             grid: {
-                left: '5.5%',
+                // Prices of $10 and up get a little more room between the
+                // unit label and the wider tick labels
+                left: (Math.max(Math.abs(adjustedMinPrice), Math.abs(adjustedMaxPrice)) >= 10 ? 6.5 : 5.5) + '%',
                 right: '4%',
                 top: gridTop,
-                bottom: '8%',
+                bottom: DailyChartOptions.gridBottom(8, xOpts.horizontal),
                 containLabel: true
             },
             xAxis: {
@@ -620,11 +582,7 @@ const DailySpotSpreadChart = {
                 boundaryGap: false,
                 data: reformattedDates,
                 axisLabel: {
-                    rotate: 45,
-                    interval: (index) => labelIndexSet.has(index),
-                    verticalAlign: 'top',
-                    align: 'right',
-                    fontSize: 13,
+                    ...xOpts.axisLabel,
                     fontWeight: 510,
                     color: 'black'
                 },
@@ -633,13 +591,7 @@ const DailySpotSpreadChart = {
                         color: '#D3D3D3'
                     }
                 },
-                axisTick: {
-                    alignWithLabel: true,
-                    interval: (index) => labelIndexSet.has(index),
-                    lineStyle: {
-                        color: '#D3D3D3'
-                    }
-                }
+                axisTick: xOpts.axisTick
             },
             yAxis: {
                 type: 'value',
@@ -704,63 +656,6 @@ const DailySpotSpreadChart = {
         if (range > 2) return 0.5;
         if (range > 1) return 0.25;
         return 0.1;
-    },
-
-    calculateLabelIndices: function(isoDates, mode) {
-        if (!isoDates || isoDates.length === 0) return new Set();
-        const n = isoDates.length;
-        const lastIdx = n - 1;
-        if (n === 1) return new Set([0]);
-
-        if (mode === 'all') {
-            const all = new Set();
-            for (let i = 0; i < n; i++) all.add(i);
-            return all;
-        }
-
-        if (mode === 'short') {
-            const TARGET = 12;
-            if (n <= TARGET) {
-                const all = new Set();
-                for (let i = 0; i < n; i++) all.add(i);
-                return all;
-            }
-            const step = Math.ceil(lastIdx / (TARGET - 1));
-            const indices = new Set();
-            for (let i = 0; i < n; i += step) indices.add(i);
-            indices.add(lastIdx);
-            return indices;
-        }
-
-        if (mode === 'weekly') {
-            const timestamps = isoDates.map(s => new Date(s + 'T00:00:00').getTime());
-            const closest = (targetMs) => {
-                let best = 0, bestDiff = Infinity;
-                for (let i = 0; i < n; i++) {
-                    const d = Math.abs(timestamps[i] - targetMs);
-                    if (d < bestDiff) { bestDiff = d; best = i; }
-                }
-                return best;
-            };
-            const indices = new Set([0, lastIdx]);
-            const cursor = new Date(timestamps[0]);
-            const daysToMon = (8 - cursor.getDay()) % 7;
-            cursor.setDate(cursor.getDate() + daysToMon);
-            while (cursor.getTime() <= timestamps[lastIdx]) {
-                indices.add(closest(cursor.getTime()));
-                cursor.setDate(cursor.getDate() + 7);
-            }
-            return indices;
-        }
-
-        const numIntervals = 12;
-        const step = lastIdx / numIntervals;
-        const indices = new Set();
-        for (let i = 0; i <= numIntervals; i++) {
-            indices.add(Math.round(i * step));
-        }
-        indices.add(lastIdx);
-        return indices;
     },
 
     downloadChart: function() {

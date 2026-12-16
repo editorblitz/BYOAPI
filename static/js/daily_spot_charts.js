@@ -307,15 +307,15 @@ const DailySpotCharts = {
 
     bindEvents: function() {
         document.getElementById('regionSelect').addEventListener('change', () => this.updateLocations());
-        document.getElementById('generateBtn').addEventListener('click', () => this.handleGenerate());
+        document.getElementById('generateBtn').addEventListener('click', () => this.handleGenerate(false));
         document.getElementById('downloadBtn').addEventListener('click', () => this.downloadChart());
-        document.getElementById('updateChartBtn').addEventListener('click', () => this.handleGenerate());
-        document.getElementById('xAxisLabelMode').addEventListener('change', () => {
-            if (this.lastApiResponse) this.renderChart(this.lastApiResponse);
+        DailyChartOptions.bind({
+            rerender: () => { if (this.lastApiResponse) this.renderChart(this.lastApiResponse); },
+            refetch: () => this.handleGenerate(true)
         });
     },
 
-    handleGenerate: async function() {
+    handleGenerate: async function(preserveCustomizations = false) {
         try {
             const location = document.getElementById('locationSelect').value;
             this.currentLocationName = document.querySelector('#locationSelect option:checked').textContent;
@@ -362,12 +362,19 @@ const DailySpotCharts = {
             this.log(`Received ${singleData.dates.length} data points for daily chart.`);
 
             this.lastApiResponse = singleData;
+            // "Generate Chart" starts from the defaults; "Update" keeps the edits
+            if (!preserveCustomizations) DailyChartOptions.reset();
+            DailyChartOptions.setup({
+                title: ChartTitleFit.choose(`NGI's ${singleData.location_name} Daily Gas Price`, [
+                    [`NGI's ${singleData.location_name}`, 'Daily Gas Price']
+                ], 'Arial'),
+                source: "NGI's Daily Gas Price Index"
+            });
             this.renderChart(singleData);
             this.log(`Chart rendered: <strong>750×400px</strong> display (aspect ratio 15:8) • Exports as <strong>828×447px WebP</strong>`);
 
             // Show download button and date range section
             document.getElementById('downloadBtn').classList.remove('hidden');
-            document.getElementById('dateRangeSection').classList.remove('hidden');
 
             // Update date inputs to show actual data range
             if (singleData.dates && singleData.dates.length > 0) {
@@ -393,19 +400,22 @@ const DailySpotCharts = {
         this.chart = echarts.init(chartDom);
 
         // Use data as-is (API returns the requested date range)
-        const limitedAverages = data.averages;
-        const limitedDates = data.dates;
+        // "Trim start for exact intervals" drops leading dates, so it is
+        // applied before anything is measured.
+        const trimFrom = DailyChartOptions.trimFrom(data.dates);
+        const limitedAverages = data.averages.slice(trimFrom);
+        const limitedDates = data.dates.slice(trimFrom);
 
         // Calculate Y-axis bounds
         const validPrices = limitedAverages.filter(price => !isNaN(price) && price !== null);
         const minPrice = Math.min(...validPrices);
         const maxPrice = Math.max(...validPrices);
 
-        const yAxisInput = document.getElementById('yAxisInterval');
-        const customInterval = yAxisInput && yAxisInput.value ? parseFloat(yAxisInput.value) : null;
-        const interval = (customInterval && customInterval > 0) ? customInterval : this.calculateYAxisInterval(minPrice, maxPrice);
-        const adjustedMinPrice = Math.floor(minPrice / interval) * interval;
-        const adjustedMaxPrice = Math.ceil(maxPrice / interval) * interval;
+        // Axis range and interval, with any overrides from the options panel
+        const yBounds = DailyChartOptions.yBounds(minPrice, maxPrice, (lo, hi) => this.calculateYAxisInterval(lo, hi));
+        const interval = yBounds.interval;
+        const adjustedMinPrice = yBounds.min;
+        const adjustedMaxPrice = yBounds.max;
 
         // Reformat dates to DD-Mon-YYYY
         const reformattedDates = limitedDates.map(dateStr => {
@@ -417,9 +427,15 @@ const DailySpotCharts = {
             return `${day}-${monthMap[month]}-${year}`;
         });
 
-        const labelModeEl = document.getElementById('xAxisLabelMode');
-        const labelMode = labelModeEl ? labelModeEl.value : 'auto';
-        const labelIndexSet = this.calculateLabelIndices(limitedDates, labelMode);
+        // Title, note and x-axis labels come from the options panel.
+        // A two-line title pushes the divider and plot down a little.
+        const titleText = DailyChartOptions.titleText();
+        const isTwoLine = titleText.includes('\n');
+        const dividerTop = isTwoLine ? 73 : 63;
+        const noteText = DailyChartOptions.noteText();
+        const xOpts = DailyChartOptions.xAxis(limitedDates);
+        const trimMsg = DailyChartOptions.trimMessage(trimFrom, limitedDates);
+        if (trimMsg) this.log(trimMsg);
 
         const option = {
             toolbox: {
@@ -429,13 +445,14 @@ const DailySpotCharts = {
                 fontFamily: 'Arial'
             },
             title: [{
-                text: `NGI's ${data.location_name} Daily Gas Price`,
+                text: titleText,
                 left: '3%',
                 top: '10',
                 textStyle: {
                     color: '#003A50',
                     fontWeight: 'bold',
-                    fontSize: 24
+                    fontSize: isTwoLine ? 21 : 24,
+                    ...(isTwoLine ? { lineHeight: 24 } : {})
                 }
             }],
             graphic: [
@@ -452,7 +469,7 @@ const DailySpotCharts = {
                 {
                     type: 'group',
                     left: 'center',
-                    top: 63,
+                    top: dividerTop,
                     children: [{
                         type: 'rect',
                         z: 100,
@@ -467,12 +484,30 @@ const DailySpotCharts = {
                         }
                     }]
                 },
+                // Optional note line above the source
+                ...(noteText ? [{
+                    type: 'text',
+                    left: '3.5%',
+                    bottom: '7%',
+                    style: {
+                        text: `{bold|Note:} ${noteText}`,
+                        font: '12px Arial',
+                        rich: {
+                            bold: {
+                                fontWeight: 'bold',
+                                fontSize: 12,
+                                fontFamily: 'Arial'
+                            }
+                        },
+                        fill: '#000'
+                    }
+                }] : []),
                 {
                     type: 'text',
                     left: '3.5%',
                     bottom: '1.6%',
                     style: {
-                        text: "{bold|Source:} NGI's Daily Gas Price Index",
+                        text: `{bold|Source:} ${DailyChartOptions.sourceText()}`,
                         font: '14px Arial',
                         rich: {
                             bold: {
@@ -495,7 +530,7 @@ const DailySpotCharts = {
                     top: 'middle',
                     rotation: Math.PI / 2,
                     style: {
-                        text: (document.getElementById('yAxisLabel') && document.getElementById('yAxisLabel').value.trim()) || '$US/MMBtu',
+                        text: DailyChartOptions.yLabel(),
                         font: '750 12px Arial',
                         fill: '#000'
                     }
@@ -508,10 +543,12 @@ const DailySpotCharts = {
                 }
             },
             grid: {
-                left: '5.5%',
+                // Prices of $10 and up get a little more room between the
+                // unit label and the wider tick labels
+                left: (Math.max(Math.abs(adjustedMinPrice), Math.abs(adjustedMaxPrice)) >= 10 ? 6.5 : 5.5) + '%',
                 right: '4%',
-                top: '22%',
-                bottom: '8%',
+                top: isTwoLine ? '26%' : '22%',
+                bottom: DailyChartOptions.gridBottom(8, xOpts.horizontal),
                 containLabel: true
             },
             xAxis: {
@@ -519,11 +556,7 @@ const DailySpotCharts = {
                 boundaryGap: false,
                 data: reformattedDates,
                 axisLabel: {
-                    rotate: 45,
-                    interval: (index) => labelIndexSet.has(index),
-                    verticalAlign: 'top',
-                    align: 'right',
-                    fontSize: 13,
+                    ...xOpts.axisLabel,
                     fontWeight: 510,
                     color: 'black'
                 },
@@ -532,13 +565,7 @@ const DailySpotCharts = {
                         color: '#D3D3D3'
                     }
                 },
-                axisTick: {
-                    alignWithLabel: true,
-                    interval: (index) => labelIndexSet.has(index),
-                    lineStyle: {
-                        color: '#D3D3D3'
-                    }
-                }
+                axisTick: xOpts.axisTick
             },
             yAxis: {
                 type: 'value',
@@ -601,66 +628,6 @@ const DailySpotCharts = {
         if (range > 8) return 2;
         if (range > 4) return 1;
         return 0.5;
-    },
-
-    // Returns a Set of indices into isoDates that should render an x-axis label.
-    // Mode selects the spacing strategy — see the UI dropdown for user-facing labels.
-    calculateLabelIndices: function(isoDates, mode) {
-        if (!isoDates || isoDates.length === 0) return new Set();
-        const n = isoDates.length;
-        const lastIdx = n - 1;
-        if (n === 1) return new Set([0]);
-
-        if (mode === 'all') {
-            const all = new Set();
-            for (let i = 0; i < n; i++) all.add(i);
-            return all;
-        }
-
-        if (mode === 'short') {
-            const TARGET = 12;
-            if (n <= TARGET) {
-                const all = new Set();
-                for (let i = 0; i < n; i++) all.add(i);
-                return all;
-            }
-            const step = Math.ceil(lastIdx / (TARGET - 1));
-            const indices = new Set();
-            for (let i = 0; i < n; i += step) indices.add(i);
-            indices.add(lastIdx);
-            return indices;
-        }
-
-        if (mode === 'weekly') {
-            const timestamps = isoDates.map(s => new Date(s + 'T00:00:00').getTime());
-            const closest = (targetMs) => {
-                let best = 0, bestDiff = Infinity;
-                for (let i = 0; i < n; i++) {
-                    const d = Math.abs(timestamps[i] - targetMs);
-                    if (d < bestDiff) { bestDiff = d; best = i; }
-                }
-                return best;
-            };
-            const indices = new Set([0, lastIdx]);
-            const cursor = new Date(timestamps[0]);
-            const daysToMon = (8 - cursor.getDay()) % 7;
-            cursor.setDate(cursor.getDate() + daysToMon);
-            while (cursor.getTime() <= timestamps[lastIdx]) {
-                indices.add(closest(cursor.getTime()));
-                cursor.setDate(cursor.getDate() + 7);
-            }
-            return indices;
-        }
-
-        // mode === 'auto' (default): original 12-interval float stepping with last pinned.
-        const numIntervals = 12;
-        const step = lastIdx / numIntervals;
-        const indices = new Set();
-        for (let i = 0; i <= numIntervals; i++) {
-            indices.add(Math.round(i * step));
-        }
-        indices.add(lastIdx);
-        return indices;
     },
 
     downloadChart: function() {

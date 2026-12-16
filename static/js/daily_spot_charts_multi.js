@@ -353,7 +353,6 @@ const DailyPriceCharts = {
                 if (e.key === 'Enter') this.handleGenerate(true);
             });
         });
-        document.getElementById('xAxisLabelMode').addEventListener('change', () => this.rerenderChart());
         document.getElementById('yAxisInterval').addEventListener('change', () => this.rerenderChart());
         document.getElementById('yAxisInterval').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') this.rerenderChart();
@@ -380,15 +379,8 @@ const DailyPriceCharts = {
                 if (e.key === 'Enter') this.applyYAxis();
             });
         });
-        document.getElementById('hideYearCheckbox').addEventListener('change', (e) => {
-            const sub = document.getElementById('showYearUnderJanCheckbox');
-            sub.disabled = !e.target.checked;
-            if (!e.target.checked) sub.checked = false;
-            this.rerenderChart();
-        });
-        document.getElementById('showYearUnderJanCheckbox').addEventListener('change', () => this.rerenderChart());
-        document.getElementById('hideDayCheckbox').addEventListener('change', () => this.rerenderChart());
-        this.bindPaddingSlider('xAxisPadding', 'xAxisPaddingValue');
+        // X-axis label options are the shared set (chart_x_axis.js)
+        ChartXAxis.bind(() => this.rerenderChart());
         this.bindPaddingSlider('legendPadding', 'legendPaddingValue');
 
         // Two-line title checkbox toggles second input
@@ -591,11 +583,17 @@ const DailyPriceCharts = {
             return;
         }
 
-        // Use the data as-is (API returns the requested date range)
+        // X-axis label options. "Trim start for exact intervals" drops leading
+        // dates, so it is applied before anything is measured.
+        const toParts = (iso) => {
+            const [y, m, d] = iso.split('-').map(Number);
+            return { year: y, month: m, day: d };
+        };
+        const trimFrom = ChartXAxis.trimFrom(data.series[0].dates.map(toParts), 'daily');
         const limitedSeries = data.series.map(s => ({
             location_name: s.location_name,
-            dates: s.dates,
-            averages: s.averages
+            dates: s.dates.slice(trimFrom),
+            averages: s.averages.slice(trimFrom)
         }));
 
         // Use dates from first series
@@ -637,15 +635,7 @@ const DailyPriceCharts = {
         // Note / Source (note line is omitted when blank)
         const noteText = (this.customNote !== null ? this.customNote : this.getDefaultNote()).trim();
         const sourceText = (this.customSource !== null ? this.customSource : this.getDefaultSource()).trim();
-        const xAxisPadding = parseFloat(document.getElementById('xAxisPadding').value) || 0;
-        const gridBottom = Math.max(0, (noteText ? 14 : 10) + xAxisPadding) + '%';
         const yAxisLabel = (document.getElementById('yAxisLabelInput').value || '').trim() || '$US/MMBtu';
-
-        // X-axis label options
-        const hideYear = document.getElementById('hideYearCheckbox').checked;
-        const hideDay = document.getElementById('hideDayCheckbox').checked;
-        const showYearUnderEl = document.getElementById('showYearUnderJanCheckbox');
-        const showYearUnder = hideYear && showYearUnderEl && showYearUnderEl.checked;
 
         // Reformat dates to DD-Mon-YYYY (full label, used for tooltips)
         const monthMap = {
@@ -657,32 +647,11 @@ const DailyPriceCharts = {
             return `${day}-${monthMap[month]}-${year}`;
         });
 
-        const labelModeEl = document.getElementById('xAxisLabelMode');
-        const labelMode = labelModeEl ? labelModeEl.value : 'auto';
-        const labelIndexSet = this.calculateLabelIndices(limitedDates, labelMode);
-
-        // Build the visible label text per index, honoring hide year / hide day.
-        // When "show year under first date of year" is on, the year goes under the
-        // FIRST VISIBLE label of each year (visible = in labelIndexSet).
-        const labelTextByIndex = {};
-        const seenYears = new Set();
-        const visibleIndices = Array.from(labelIndexSet).sort((a, b) => a - b);
-        visibleIndices.forEach(i => {
-            const [year, month, day] = limitedDates[i].split('-');
-            const mon = monthMap[month];
-            let text;
-            if (hideYear && hideDay) text = mon;
-            else if (hideYear) text = `${day}-${mon}`;
-            else if (hideDay) text = `${mon}-${year}`;
-            else text = `${day}-${mon}-${year}`;
-            if (showYearUnder && !seenYears.has(year)) {
-                seenYears.add(year);
-                text += '\n' + year;
-            }
-            labelTextByIndex[i] = text;
-        });
-        // Horizontal labels when they are short enough to fit; rotated otherwise.
-        const compact = showYearUnder || ((hideYear || hideDay) && visibleIndices.length <= 13);
+        const xAxisParts = ChartXAxis.build(limitedDates.map(toParts), 'daily', '-');
+        const trimMsg = ChartXAxis.trimMessage(trimFrom, reformattedDates[0]);
+        if (trimMsg) this.log(trimMsg);
+        // Level labels need a little less room than slanted ones
+        const gridBottom = Math.max(0, (noteText ? 14 : 10) - (xAxisParts.horizontal ? 2 : 0) + ChartXAxis.padding()) + '%';
 
         // Build series with per-item colors and styles
         const series = limitedSeries.map((s, idx) => {
@@ -835,7 +804,9 @@ const DailyPriceCharts = {
                 }
             },
             grid: {
-                left: '5.5%',
+                // Prices of $10 and up get a little more room between the
+                // unit label and the wider tick labels
+                left: (Math.max(Math.abs(adjustedMinPrice), Math.abs(adjustedMaxPrice)) >= 10 ? 6.5 : 5.5) + '%',
                 right: '4%',
                 top: gridTop,
                 bottom: gridBottom,
@@ -845,30 +816,13 @@ const DailyPriceCharts = {
                 type: 'category',
                 boundaryGap: false,
                 data: reformattedDates,
-                axisLabel: {
-                    rotate: compact ? 0 : 45,
-                    interval: (index) => labelIndexSet.has(index),
-                    formatter: (value, index) => labelTextByIndex[index] || '',
-                    verticalAlign: showYearUnder ? 'top' : (compact ? 'middle' : 'top'),
-                    align: compact ? 'center' : 'right',
-                    margin: compact ? 14 : 8,
-                    fontSize: compact ? 14 : 13,
-                    lineHeight: showYearUnder ? 18 : undefined,
-                    fontWeight: 550,
-                    color: 'black'
-                },
+                axisLabel: { ...xAxisParts.axisLabel, fontWeight: 550, color: 'black' },
                 axisLine: {
                     lineStyle: {
                         color: '#D3D3D3'
                     }
                 },
-                axisTick: {
-                    alignWithLabel: true,
-                    interval: (index) => labelIndexSet.has(index),
-                    lineStyle: {
-                        color: '#D3D3D3'
-                    }
-                }
+                axisTick: xAxisParts.axisTick
             },
             yAxis: {
                 type: 'value',
@@ -921,82 +875,6 @@ const DailyPriceCharts = {
         if (range > 8) return 2;
         if (range > 4) return 1;
         return 0.5;
-    },
-
-    // Returns a Set of indices into isoDates that should render an x-axis label.
-    // Mode selects the spacing strategy — see the UI dropdown for user-facing labels.
-    calculateLabelIndices: function(isoDates, mode) {
-        if (!isoDates || isoDates.length === 0) return new Set();
-        const n = isoDates.length;
-        const lastIdx = n - 1;
-        if (n === 1) return new Set([0]);
-
-        if (mode === 'all') {
-            const all = new Set();
-            for (let i = 0; i < n; i++) all.add(i);
-            return all;
-        }
-
-        if (mode === 'short') {
-            // Uniform integer step — avoids Math.round clustering on short ranges.
-            const TARGET = 12;
-            if (n <= TARGET) {
-                const all = new Set();
-                for (let i = 0; i < n; i++) all.add(i);
-                return all;
-            }
-            const step = Math.ceil(lastIdx / (TARGET - 1));
-            const indices = new Set();
-            for (let i = 0; i < n; i += step) indices.add(i);
-            indices.add(lastIdx);
-            return indices;
-        }
-
-        if (mode === 'monthly') {
-            // First data point of each calendar month (first index is always labeled).
-            const indices = new Set();
-            let lastMonth = null;
-            for (let i = 0; i < n; i++) {
-                const ym = isoDates[i].slice(0, 7);
-                if (ym !== lastMonth) {
-                    indices.add(i);
-                    lastMonth = ym;
-                }
-            }
-            return indices;
-        }
-
-        if (mode === 'weekly') {
-            // Snap to Mondays (nearest data point), pin first + last.
-            const timestamps = isoDates.map(s => new Date(s + 'T00:00:00').getTime());
-            const closest = (targetMs) => {
-                let best = 0, bestDiff = Infinity;
-                for (let i = 0; i < n; i++) {
-                    const d = Math.abs(timestamps[i] - targetMs);
-                    if (d < bestDiff) { bestDiff = d; best = i; }
-                }
-                return best;
-            };
-            const indices = new Set([0, lastIdx]);
-            const cursor = new Date(timestamps[0]);
-            const daysToMon = (8 - cursor.getDay()) % 7;
-            cursor.setDate(cursor.getDate() + daysToMon);
-            while (cursor.getTime() <= timestamps[lastIdx]) {
-                indices.add(closest(cursor.getTime()));
-                cursor.setDate(cursor.getDate() + 7);
-            }
-            return indices;
-        }
-
-        // mode === 'auto' (default): original 12-interval float stepping with last pinned.
-        const numIntervals = 12;
-        const step = lastIdx / numIntervals;
-        const indices = new Set();
-        for (let i = 0; i <= numIntervals; i++) {
-            indices.add(Math.round(i * step));
-        }
-        indices.add(lastIdx);
-        return indices;
     },
 
     // Range slider with a live "N%" readout; double-click snaps back to 0.

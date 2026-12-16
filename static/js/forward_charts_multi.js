@@ -345,16 +345,10 @@ const ForwardChartsMulti = {
                 if (e.key === 'Enter') this.applyYAxis();
             });
         });
-        document.getElementById('hideYearCheckbox').addEventListener('change', (e) => {
-            const sub = document.getElementById('showYearUnderJanCheckbox');
-            sub.disabled = !e.target.checked;
-            if (!e.target.checked) sub.checked = false;
-            this.rerenderChart();
-        });
-        document.getElementById('showYearUnderJanCheckbox').addEventListener('change', () => this.rerenderChart());
-        document.getElementById('hideMonthCheckbox').addEventListener('change', () => this.rerenderChart());
-        document.getElementById('xAxisPadding').addEventListener('input', () => this.rerenderChart());
-        document.getElementById('legendPadding').addEventListener('input', () => this.rerenderChart());
+        // X-axis label options are the shared set (chart_x_axis.js)
+        ChartXAxis.bind(() => this.rerenderChart());
+        document.getElementById('yAxisInterval').addEventListener('input', () => this.rerenderChart());
+        this.bindPaddingSlider('legendPadding', 'legendPaddingValue');
 
         // Two-line title checkbox toggles second input
         document.getElementById('twoLineTitleCheckbox').addEventListener('change', (e) => {
@@ -573,25 +567,26 @@ const ForwardChartsMulti = {
         return { fromIdx, toIdx };
     },
 
-    getDefaultTitle: function() {
+    // One line when it clears the logo, otherwise the best two-line split
+    // that does (measured in the title font, see chart_title_fit.js).
+    getDefaultTitleParts: function() {
         const priceType = this.forwardData ? this.forwardData.priceType : 'fixed';
-        const suffix = priceType === 'basis' ? 'Forward Basis Prices' : 'Forward Natural Gas Prices';
-        if (this.compareList.length === 1) {
-            return `NGI's ${this.compareList[0].name} ${suffix}`;
-        }
-        return `NGI's ${suffix}`;
+        const basis = priceType === 'basis';
+        const suffix = basis ? 'Forward Basis Prices' : 'Forward Natural Gas Prices';
+        if (this.compareList.length !== 1) return { line1: `NGI's ${suffix}`, line2: '' };
+        const name = this.compareList[0].name;
+        return ChartTitleFit.choose(`NGI's ${name} ${suffix}`, [
+            [`NGI's ${name}`, suffix],
+            [`NGI's ${name} Forward`, basis ? 'Basis Prices' : 'Natural Gas Prices']
+        ], 'Arial');
     },
 
     setupTitleEditor: function() {
-        const twoLine = document.getElementById('twoLineTitleCheckbox').checked;
-        if (this.customTitle) {
-            document.getElementById('titleLine1').value = this.customTitle.line1;
-            document.getElementById('titleLine2').value = this.customTitle.line2 || '';
-        } else {
-            document.getElementById('titleLine1').value = this.getDefaultTitle();
-            document.getElementById('titleLine2').value = '';
-        }
-        document.getElementById('titleLine2').classList.toggle('hidden', !twoLine);
+        const t = this.customTitle || this.getDefaultTitleParts();
+        document.getElementById('titleLine1').value = t.line1 || '';
+        document.getElementById('titleLine2').value = t.line2 || '';
+        document.getElementById('twoLineTitleCheckbox').checked = !!t.line2;
+        document.getElementById('titleLine2').classList.toggle('hidden', !t.line2);
     },
 
     applyTitle: function() {
@@ -604,11 +599,18 @@ const ForwardChartsMulti = {
     },
 
     getTitleText: function() {
-        if (this.customTitle) {
-            if (this.customTitle.line2) return this.customTitle.line1 + '\n' + this.customTitle.line2;
-            return this.customTitle.line1;
-        }
-        return this.getDefaultTitle();
+        const t = this.customTitle || this.getDefaultTitleParts();
+        return t.line2 ? t.line1 + '\n' + t.line2 : t.line1;
+    },
+
+    // Range slider with a live "N%" readout; double-click snaps back to 0.
+    bindPaddingSlider: function(sliderId, readoutId) {
+        const slider = document.getElementById(sliderId);
+        const readout = document.getElementById(readoutId);
+        const sync = () => { readout.textContent = `${slider.value}%`; };
+        slider.addEventListener('input', () => { sync(); this.rerenderChart(); });
+        slider.addEventListener('dblclick', () => { slider.value = '0'; sync(); this.rerenderChart(); });
+        sync();
     },
 
     styleToEcharts: function(style) {
@@ -638,18 +640,26 @@ const ForwardChartsMulti = {
         if (this.chart) this.chart.dispose();
         this.chart = echarts.init(chartDom);
 
-        const hideYear = document.getElementById('hideYearCheckbox').checked;
-        const hideMonth = document.getElementById('hideMonthCheckbox').checked;
-        const showYearUnderJanEl = document.getElementById('showYearUnderJanCheckbox');
-        const showYearUnderJan = hideYear && showYearUnderJanEl && showYearUnderJanEl.checked;
-        const compact = hideYear || hideMonth; // any simplification = horizontal labels
         const yAxisLabel = (document.getElementById('yAxisLabelInput').value || '').trim() || '$US/MMBtu';
 
         const titleText = this.getTitleText();
         const isTwoLine = titleText.includes('\n');
 
-        const { fromIdx, toIdx } = this.getContractRange();
+        // Contract range, then the shared x-axis label options. Labels come
+        // from the API as "Feb 2026". "Trim start for exact intervals" drops
+        // leading contracts, so it is applied before anything is measured.
+        const range = this.getContractRange();
+        const toIdx = range.toIdx;
+        const toParts = (label) => {
+            const m = String(label).match(/^(\w{3})\w*\s+(\d{4})$/);
+            return { year: m ? parseInt(m[2], 10) : 0, month: m ? ChartXAxis.MONTHS.indexOf(m[1]) + 1 : 1, day: 1 };
+        };
+        const trimFrom = ChartXAxis.trimFrom(this.forwardData.labels.slice(range.fromIdx, toIdx + 1).map(toParts), 'monthly');
+        const fromIdx = range.fromIdx + trimFrom;
         const labels = this.forwardData.labels.slice(fromIdx, toIdx + 1);
+        const trimMsg = ChartXAxis.trimMessage(trimFrom, labels[0]);
+        if (trimMsg) this.log(trimMsg);
+        const xAxisParts = ChartXAxis.build(labels.map(toParts), 'monthly', '-');
 
         // Build series with per-item colors and styles (compareList order matches API series order)
         const series = this.forwardData.series.map((s, idx) => {
@@ -683,7 +693,8 @@ const ForwardChartsMulti = {
         const dataMax = Math.max(...allPrices);
         const effectiveMin = this.customYMin !== null ? this.customYMin : dataMin;
         const effectiveMax = this.customYMax !== null ? this.customYMax : dataMax;
-        const interval = this.calculateYAxisInterval(effectiveMin, effectiveMax);
+        const customInterval = parseFloat(document.getElementById('yAxisInterval').value);
+        const interval = customInterval > 0 ? customInterval : this.calculateYAxisInterval(effectiveMin, effectiveMax);
         const adjustedMin = Math.floor(effectiveMin / interval) * interval;
         const adjustedMax = Math.ceil(effectiveMax / interval) * interval;
 
@@ -691,7 +702,10 @@ const ForwardChartsMulti = {
         const dividerTop = isTwoLine ? 73 : 63;
         const legendTop = isTwoLine ? 80 : 70;
         const legendPadding = parseFloat(document.getElementById('legendPadding').value) || 0;
-        const gridTop = ((isTwoLine ? 28 : 24) + legendPadding) + '%';
+        // Sliders are offsets from the default layout (0 = default), clamped so
+        // negative padding can't pull the plot into the legend.
+        const defaultTop = isTwoLine ? 28 : 24;
+        const gridTop = Math.max(defaultTop - 5, defaultTop + legendPadding) + '%';
 
         const legendData = series.map((s, idx) => {
             const item = this.compareList[idx];
@@ -702,42 +716,6 @@ const ForwardChartsMulti = {
                 itemStyle: { color: s.color }
             };
         });
-
-        // Labels come from the API as "Feb 2026"
-        const formatContractLabel = function(value) {
-            const parts = String(value).split(' ');
-            const mon = parts[0];
-            const yr = parts[1] || '';
-            if (hideYear) return mon;
-            if (hideMonth) return yr;
-            return mon + '-' + yr;
-        };
-
-        // When showing the year under months, control label skipping ourselves
-        // so we know exactly which labels are visible — the year then goes under
-        // the FIRST VISIBLE month of each year (not just January, which auto
-        // label-skipping can hide).
-        let labelInterval = 'auto';
-        let labelFormatter = formatContractLabel;
-        if (showYearUnderJan) {
-            const maxLabels = 16;
-            const step = Math.max(1, Math.ceil(labels.length / maxLabels));
-            const labelTextByIndex = {};
-            const seenYears = new Set();
-            for (let i = 0; i < labels.length; i += step) {
-                const parts = String(labels[i]).split(' ');
-                const mon = parts[0];
-                const yr = parts[1] || '';
-                if (yr && !seenYears.has(yr)) {
-                    seenYears.add(yr);
-                    labelTextByIndex[i] = mon + '\n' + yr;
-                } else {
-                    labelTextByIndex[i] = mon;
-                }
-            }
-            labelInterval = (index) => Object.prototype.hasOwnProperty.call(labelTextByIndex, index);
-            labelFormatter = (value, index) => labelTextByIndex[index] || '';
-        }
 
         const option = {
             color: series.map(s => s.color),
@@ -854,34 +832,18 @@ const ForwardChartsMulti = {
                 left: '5.5%',
                 right: '4%',
                 top: gridTop,
-                bottom: ((compact ? 10 : 14) + (parseFloat(document.getElementById('xAxisPadding').value) || 0)) + '%',
+                bottom: Math.max(0, (xAxisParts.horizontal ? 10 : 14) + ChartXAxis.padding()) + '%',
                 containLabel: true
             },
             xAxis: {
                 type: 'category',
                 boundaryGap: false,
                 data: labels,
-                axisLabel: {
-                    show: !(hideYear && hideMonth),
-                    rotate: compact ? 0 : 45,
-                    interval: labelInterval,
-                    formatter: labelFormatter,
-                    verticalAlign: showYearUnderJan ? 'top' : (compact ? 'middle' : 'top'),
-                    align: compact ? 'center' : 'right',
-                    margin: compact ? 14 : 8,
-                    fontSize: compact ? 14 : 13,
-                    lineHeight: showYearUnderJan ? 18 : undefined,
-                    fontWeight: 510,
-                    color: 'black'
-                },
+                axisLabel: { ...xAxisParts.axisLabel, fontWeight: 510, color: 'black' },
                 axisLine: {
                     lineStyle: { color: '#D3D3D3' }
                 },
-                axisTick: {
-                    alignWithLabel: true,
-                    interval: labelInterval,
-                    lineStyle: { color: '#D3D3D3' }
-                }
+                axisTick: xAxisParts.axisTick
             },
             yAxis: {
                 type: 'value',

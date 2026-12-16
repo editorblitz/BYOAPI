@@ -9,6 +9,11 @@ const ForwardCurveCharts = {
     tradeDates: [],       // Array of { date, color, style } objects
     fullApiResponse: null,
     customLegendLabels: {}, // Map of original series name -> custom label
+    customTitle: null,      // { line1, line2 } or null for auto
+    customNote: null,       // string ('' hides the note line) or null for auto
+    customSource: null,     // string or null for auto
+    customYMin: null,       // number or null for auto
+    customYMax: null,
 
     // Color palette matching NGI publication style
     colorPalette: [
@@ -351,25 +356,40 @@ const ForwardCurveCharts = {
         document.getElementById('downloadBtn').addEventListener('click', () => this.downloadChart());
         document.getElementById('updateContractRangeBtn').addEventListener('click', () => this.updateContractRange());
         document.getElementById('applyLegendBtn').addEventListener('click', () => this.applyLegendLabels());
+        document.getElementById('twoLineTitleCheckbox').addEventListener('change', (e) => {
+            document.getElementById('titleLine2').classList.toggle('hidden', !e.target.checked);
+        });
+        document.getElementById('applyTitleBtn').addEventListener('click', () => this.applyTitle());
+        ['titleLine1', 'titleLine2'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') this.applyTitle();
+            });
+        });
+        document.getElementById('applyNoteSourceBtn').addEventListener('click', () => this.applyNoteSource());
+        ['noteInput', 'sourceInput'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') this.applyNoteSource();
+            });
+        });
+        document.getElementById('applyYAxisLabelBtn').addEventListener('click', () => this.applyYAxisLabel());
+        document.getElementById('yAxisLabelInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') this.applyYAxisLabel();
+        });
         document.getElementById('exportColorsBtn').addEventListener('click', () => this.exportColors());
         document.getElementById('importColorsBtn').addEventListener('click', () => document.getElementById('importColorsFile').click());
         document.getElementById('importColorsFile').addEventListener('change', (e) => this.importColors(e));
-        document.getElementById('hideYearCheckbox').addEventListener('change', (e) => {
-            const sub = document.getElementById('showYearUnderJanCheckbox');
-            sub.disabled = !e.target.checked;
-            if (!e.target.checked) sub.checked = false;
-            if (this.fullApiResponse && this.chart) this.rerenderChart();
-        });
-        document.getElementById('showYearUnderJanCheckbox').addEventListener('change', () => {
-            if (this.fullApiResponse && this.chart) this.rerenderChart();
-        });
-        document.getElementById('xAxisLabelMode').addEventListener('change', () => {
-            if (this.fullApiResponse && this.chart) this.rerenderChart();
+        // X-axis label options are the shared set (chart_x_axis.js)
+        ChartXAxis.bind(() => { if (this.fullApiResponse && this.chart) this.rerenderChart(); });
+        document.getElementById('applyYAxisBtn').addEventListener('click', () => this.applyYAxis());
+        document.getElementById('resetYAxisBtn').addEventListener('click', () => this.resetYAxis());
+        ['yAxisMin', 'yAxisMax'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') this.applyYAxis();
+            });
         });
         document.getElementById('yAxisInterval').addEventListener('input', () => {
             if (this.fullApiResponse && this.chart) this.rerenderChart();
         });
-        this.bindPaddingSlider('xAxisPadding', 'xAxisPaddingValue');
         this.bindPaddingSlider('legendPadding', 'legendPaddingValue');
     },
 
@@ -535,6 +555,18 @@ const ForwardCurveCharts = {
             // Format series names to DD-Mon-YYYY and add (Current) annotation
             this.formatSeriesNames(data);
 
+            // A new chart starts from the default title, note and source
+            this.customTitle = null;
+            this.customNote = null;
+            this.customSource = null;
+            this.customYMin = null;
+            this.customYMax = null;
+            document.getElementById('yAxisMin').value = '';
+            document.getElementById('yAxisMax').value = '';
+            this.customLegendLabels = {};
+            this.setupTitleEditor();
+            this.setupNoteSource();
+
             this.renderChart(data);
             this.log(`Chart rendered: <strong>750\u00d7400px</strong> display \u2022 ${data.series.length} series, ${data.dates.length} contract months`);
 
@@ -545,6 +577,7 @@ const ForwardCurveCharts = {
             this.customLegendLabels = {};
             this.setupLegendEditor(data);
             document.getElementById('xAxisOptionsSection').classList.remove('hidden');
+            document.getElementById('chartControlsSection').classList.remove('hidden');
 
         } catch (error) {
             console.error('Error fetching chart data:', error);
@@ -660,6 +693,81 @@ const ForwardCurveCharts = {
     },
 
     // Re-render chart from stored data (used for color/style changes and contract range updates)
+    // One line when it clears the logo, otherwise broken after the location
+    // name (measured in the title font, see chart_title_fit.js).
+    getDefaultTitleParts: function() {
+        const locationName = this.getLocationName();
+        const priceTypeLabel = this.getPriceTypeLabel();
+        return ChartTitleFit.choose(`NGI's ${locationName} Forward ${priceTypeLabel}`, [
+            [`NGI's ${locationName}`, `Forward ${priceTypeLabel}`]
+        ], "'Inter', Arial, sans-serif");
+    },
+
+    getTitleText: function() {
+        const t = this.customTitle || this.getDefaultTitleParts();
+        return t.line2 ? t.line1 + '\n' + t.line2 : t.line1;
+    },
+
+    setupTitleEditor: function() {
+        const t = this.customTitle || this.getDefaultTitleParts();
+        document.getElementById('titleLine1').value = t.line1 || '';
+        document.getElementById('titleLine2').value = t.line2 || '';
+        document.getElementById('twoLineTitleCheckbox').checked = !!t.line2;
+        document.getElementById('titleLine2').classList.toggle('hidden', !t.line2);
+    },
+
+    applyTitle: function() {
+        const twoLine = document.getElementById('twoLineTitleCheckbox').checked;
+        const line1 = document.getElementById('titleLine1').value.trim();
+        const line2 = twoLine ? document.getElementById('titleLine2').value.trim() : '';
+        this.customTitle = { line1, line2 };
+        this.rerenderChart();
+        this.log('Title updated.');
+    },
+
+    getNoteText: function() {
+        return this.customNote !== null ? this.customNote : 'Forward Look data by trade date.';
+    },
+
+    getSourceText: function() {
+        return this.customSource || "NGI's Forward Look";
+    },
+
+    setupNoteSource: function() {
+        document.getElementById('noteInput').value = this.getNoteText();
+        document.getElementById('sourceInput').value = this.getSourceText();
+    },
+
+    applyNoteSource: function() {
+        this.customNote = document.getElementById('noteInput').value.trim();
+        this.customSource = document.getElementById('sourceInput').value.trim();
+        this.rerenderChart();
+        this.log('Note/Source updated.');
+    },
+
+    applyYAxis: function() {
+        const minVal = parseFloat(document.getElementById('yAxisMin').value);
+        const maxVal = parseFloat(document.getElementById('yAxisMax').value);
+        this.customYMin = isNaN(minVal) ? null : minVal;
+        this.customYMax = isNaN(maxVal) ? null : maxVal;
+        this.rerenderChart();
+        this.log('Y-axis range updated.');
+    },
+
+    resetYAxis: function() {
+        this.customYMin = null;
+        this.customYMax = null;
+        document.getElementById('yAxisMin').value = '';
+        document.getElementById('yAxisMax').value = '';
+        this.rerenderChart();
+        this.log('Y-axis range reset to auto.');
+    },
+
+    applyYAxisLabel: function() {
+        this.rerenderChart();
+        this.log('Y-axis label updated.');
+    },
+
     rerenderChart: function() {
         if (!this.fullApiResponse) return;
 
@@ -703,7 +811,29 @@ const ForwardCurveCharts = {
 
         const locationName = this.getLocationName();
         const priceTypeLabel = this.getPriceTypeLabel();
-        const titleText = `NGI's ${locationName} Forward ${priceTypeLabel}`;
+        // A two-line title pushes the divider, legend and plot down a little
+        const titleText = this.getTitleText();
+        const isTwoLine = titleText.includes('\n');
+        const noteText = this.getNoteText();
+
+        // X-axis label options. Labels come from the API as "Feb 2026".
+        // "Trim start for exact intervals" drops leading contracts, so it is
+        // applied before anything is measured.
+        const toParts = (label) => {
+            const m = String(label).match(/^(\w{3})\w*\s+(\d{4})$/);
+            return { year: m ? parseInt(m[2], 10) : 0, month: m ? ChartXAxis.MONTHS.indexOf(m[1]) + 1 : 1, day: 1 };
+        };
+        const trimFrom = ChartXAxis.trimFrom(data.dates.map(toParts), 'monthly');
+        if (trimFrom > 0) {
+            data = {
+                ...data,
+                dates: data.dates.slice(trimFrom),
+                series: data.series.map(s => ({ ...s, data: s.data.slice(trimFrom) }))
+            };
+        }
+        const trimMsg = ChartXAxis.trimMessage(trimFrom, data.dates[0]);
+        if (trimMsg) this.log(trimMsg);
+        const xAxisParts = ChartXAxis.build(data.dates.map(toParts), 'monthly', ' ');
 
         // Calculate Y-axis bounds
         let allPrices = [];
@@ -715,8 +845,9 @@ const ForwardCurveCharts = {
             });
         });
 
-        const minPrice = Math.min(...allPrices);
-        const maxPrice = Math.max(...allPrices);
+        // A manual Y-axis range replaces the data's low and/or high
+        const minPrice = this.customYMin !== null ? this.customYMin : Math.min(...allPrices);
+        const maxPrice = this.customYMax !== null ? this.customYMax : Math.max(...allPrices);
         const yAxisInput = document.getElementById('yAxisInterval');
         const customInterval = yAxisInput && yAxisInput.value ? parseFloat(yAxisInput.value) : null;
         const interval = (customInterval && customInterval > 0) ? customInterval : this.calculateYAxisInterval(minPrice, maxPrice);
@@ -764,11 +895,12 @@ const ForwardCurveCharts = {
                 textStyle: {
                     color: '#003A50',
                     fontWeight: 'bold',
-                    fontSize: 24
+                    fontSize: isTwoLine ? 21 : 24,
+                    ...(isTwoLine ? { lineHeight: 24 } : {})
                 }
             }],
             legend: {
-                top: '72',
+                top: isTwoLine ? '82' : '72',
                 left: 'center',
                 textStyle: {
                     fontFamily: "'Inter', Arial, sans-serif",
@@ -795,7 +927,7 @@ const ForwardCurveCharts = {
                 {
                     type: 'group',
                     left: 'center',
-                    top: 63,
+                    top: isTwoLine ? 73 : 63,
                     children: [{
                         type: 'rect',
                         z: 100,
@@ -810,12 +942,13 @@ const ForwardCurveCharts = {
                         }
                     }]
                 },
-                {
+                // Note line; a blank note hides it
+                ...(noteText ? [{
                     type: 'text',
                     left: '3.5%',
                     bottom: '7%',
                     style: {
-                        text: "{bold|Note:} Forward Look data by trade date.",
+                        text: `{bold|Note:} ${noteText}`,
                         font: "12px 'Inter', Arial, sans-serif",
                         rich: {
                             bold: {
@@ -826,13 +959,13 @@ const ForwardCurveCharts = {
                         },
                         fill: '#000'
                     }
-                },
+                }] : []),
                 {
                     type: 'text',
                     left: '3.5%',
                     bottom: '1.6%',
                     style: {
-                        text: "{bold|Source:} NGI's Forward Look",
+                        text: `{bold|Source:} ${this.getSourceText()}`,
                         font: "14px 'Inter', Arial, sans-serif",
                         rich: {
                             bold: {
@@ -855,7 +988,7 @@ const ForwardCurveCharts = {
                     top: 'middle',
                     rotation: Math.PI / 2,
                     style: {
-                        text: '$US/MMBtu',
+                        text: (document.getElementById('yAxisLabelInput').value || '').trim() || '$US/MMBtu',
                         font: "750 12px 'Inter', Arial, sans-serif",
                         fill: '#000'
                     }
@@ -870,9 +1003,11 @@ const ForwardCurveCharts = {
                 // Clamp so negative padding can't pull the plot into the legend
                 // or push the x-axis labels off the bottom.
                 const legendPadding = parseFloat(document.getElementById('legendPadding').value) || 0;
-                const topPad = Math.max(20, 25 + legendPadding) + '%';
-                const xAxisPadding = parseFloat(document.getElementById('xAxisPadding').value) || 0;
-                const defaultBot = document.getElementById('hideYearCheckbox').checked ? 10 : 14;
+                const topPad = Math.max(isTwoLine ? 23 : 20, (isTwoLine ? 28 : 25) + legendPadding) + '%';
+                const xAxisPadding = ChartXAxis.padding();
+                // Level labels need less room than slanted ones, and without
+                // a note line the plot can use its row
+                const defaultBot = (xAxisParts.horizontal ? 10 : 14) - (noteText ? 0 : 4);
                 const botPad = Math.max(0, defaultBot + xAxisPadding) + '%';
                 return {
                     left: '5.5%',
@@ -882,47 +1017,16 @@ const ForwardCurveCharts = {
                     containLabel: true
                 };
             })(),
-            xAxis: (() => {
-                const labelModeEl = document.getElementById('xAxisLabelMode');
-                const labelMode = labelModeEl ? labelModeEl.value : 'auto';
-                const labelIndexSet = this.calculateLabelIndices(data.dates, labelMode);
-                const hideYear = document.getElementById('hideYearCheckbox').checked;
-                const yearSubEl = document.getElementById('showYearUnderJanCheckbox');
-                const showYearUnderJan = hideYear && yearSubEl && yearSubEl.checked;
-                const rawDates = data.dates;
-                return {
+            xAxis: {
                 type: 'category',
-                boundaryGap: hideYear,
-                data: hideYear ? data.dates.map(d => d.replace(/\s+\d{4}$/, '')) : data.dates,
-                axisLabel: {
-                    rotate: hideYear ? 0 : 45,
-                    interval: (index) => labelIndexSet.has(index),
-                    formatter: showYearUnderJan ? function(value, index) {
-                        const raw = rawDates[index];
-                        const match = raw && raw.match(/^(\w+)\s+(\d+)$/);
-                        if (match && (match[1] === 'Jan' || index === 0)) {
-                            return `${match[1]}\n${match[2]}`;
-                        }
-                        return value;
-                    } : undefined,
-                    verticalAlign: showYearUnderJan ? 'top' : (hideYear ? 'middle' : 'top'),
-                    align: hideYear ? 'center' : 'right',
-                    margin: hideYear ? 14 : 8,
-                    fontSize: hideYear ? 14 : 13,
-                    lineHeight: showYearUnderJan ? 18 : undefined,
-                    fontWeight: 550,
-                    color: 'black'
-                },
+                boundaryGap: xAxisParts.horizontal,
+                data: data.dates,
+                axisLabel: { ...xAxisParts.axisLabel, fontWeight: 550, color: 'black' },
                 axisLine: {
                     lineStyle: { color: '#D3D3D3' }
                 },
-                axisTick: {
-                    alignWithLabel: true,
-                    interval: (index) => labelIndexSet.has(index),
-                    lineStyle: { color: '#D3D3D3' }
-                }
-                };
-            })(),
+                axisTick: xAxisParts.axisTick
+            },
             yAxis: {
                 type: 'value',
                 min: adjustedMin,
@@ -975,53 +1079,6 @@ const ForwardCurveCharts = {
 
     // Returns a Set of indices into contractLabels (e.g. ["Jan 2024","Feb 2024",...])
     // that should render an x-axis label. Modes match the UI dropdown.
-    calculateLabelIndices: function(contractLabels, mode) {
-        if (!contractLabels || contractLabels.length === 0) return new Set();
-        const n = contractLabels.length;
-        const lastIdx = n - 1;
-        if (n === 1) return new Set([0]);
-
-        if (mode === 'all') {
-            const all = new Set();
-            for (let i = 0; i < n; i++) all.add(i);
-            return all;
-        }
-
-        if (mode === 'short') {
-            const TARGET = 12;
-            if (n <= TARGET) {
-                const all = new Set();
-                for (let i = 0; i < n; i++) all.add(i);
-                return all;
-            }
-            const step = Math.ceil(lastIdx / (TARGET - 1));
-            const indices = new Set();
-            for (let i = 0; i < n; i += step) indices.add(i);
-            indices.add(lastIdx);
-            return indices;
-        }
-
-        if (mode === 'yearly') {
-            // Label every contract whose month is January (matches on raw "Jan YYYY" label,
-            // so it still works when hideYear is on since we pass the unstripped array).
-            const indices = new Set([0, lastIdx]);
-            for (let i = 0; i < n; i++) {
-                if (/^Jan\b/.test(contractLabels[i])) indices.add(i);
-            }
-            return indices;
-        }
-
-        // mode === 'auto' (default): original Math.min(12, lastIdx) logic with last pinned.
-        const numIntervals = Math.min(12, lastIdx);
-        const step = lastIdx / numIntervals;
-        const indices = new Set();
-        for (let i = 0; i <= numIntervals; i++) {
-            indices.add(Math.round(i * step));
-        }
-        indices.add(lastIdx);
-        return indices;
-    },
-
     downloadChart: function() {
         if (!this.chart) return;
 

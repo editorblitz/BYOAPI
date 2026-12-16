@@ -200,37 +200,9 @@
                                 <span>Y-axis interval:</span>
                                 <input type="number" id="yAxisInterval" step="any" min="0" placeholder="Auto" class="w-16 px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
                             </div>
-                            <!-- X-Axis Interval -->
-                            <div class="flex items-center gap-2 justify-end">
-                                <span>X-axis interval:</span>
-                                <select id="xAxisLabelMode" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
-                                    <option value="auto" selected>Auto (default)</option>
-                                    <option value="short">Short timeframe</option>
-                                    <option value="all">Show every date</option>
-                                    <option value="weekly">Weekly (Mondays)</option>
-                                    <option value="monthly">Monthly (first trade day)</option>
-                                </select>
-                            </div>
-                            <!-- X-Axis Options -->
-                            <div class="flex flex-col gap-0.5 items-end">
-                                <label class="flex items-center gap-1.5 cursor-pointer">
-                                    <input type="checkbox" id="hideYearCheckbox" class="w-3.5 h-3.5">
-                                    <span>Hide year on x-axis</span>
-                                </label>
-                                <label class="flex items-center gap-1.5 cursor-pointer">
-                                    <input type="checkbox" id="showYearUnderJanCheckbox" class="w-3.5 h-3.5" disabled>
-                                    <span>Show year under first date of year</span>
-                                </label>
-                                <label class="flex items-center gap-1.5 cursor-pointer">
-                                    <input type="checkbox" id="hideDayCheckbox" class="w-3.5 h-3.5">
-                                    <span>Hide day on x-axis</span>
-                                </label>
-                                <label class="flex items-center gap-1.5">
-                                    <span>X-axis padding:</span>
-                                    <input type="range" id="xAxisPadding" min="-15" max="25" step="1" value="0" title="Space below the x-axis labels. Drag left of center to tighten, right to add room. Double-click to reset." class="w-28 accent-gray-600 cursor-pointer">
-                                    <span id="xAxisPaddingValue" class="w-9 text-right tabular-nums">0%</span>
-                                </label>
-                            </div>
+                            <!-- X-Axis Options (shared with the other generators) -->
+                            {% set x_kind = 'daily' %}{% set x_trim_default = false %}
+                            {% include '_chart_x_axis_options.html' %}
                         </div>
                     </div>
                 </div>
@@ -256,5 +228,6 @@
     </button>
 </div>
 
+<script src="{{ url_for('static', filename='js/chart_x_axis.js') }}"></script>
 <script src="{{ url_for('static', filename='js/daily_spot_charts_multi.js') }}"></script>
 {% endblock %}

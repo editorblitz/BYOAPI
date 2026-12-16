@@ -8,6 +8,7 @@ const DailyHighLowCharts = {
     chart: null,
     currentLocationName: '',
     currentEndDate: '',
+    lastApiResponse: null, // Cached so option changes can re-render without refetching
 
     // Color palette for High, Low, Average (shades of blue)
     colorPalette: {
@@ -315,12 +316,15 @@ const DailyHighLowCharts = {
 
     bindEvents: function() {
         document.getElementById('regionSelect').addEventListener('change', () => this.updateLocations());
-        document.getElementById('generateBtn').addEventListener('click', () => this.handleGenerate());
+        document.getElementById('generateBtn').addEventListener('click', () => this.handleGenerate(false));
         document.getElementById('downloadBtn').addEventListener('click', () => this.downloadChart());
-        document.getElementById('updateChartBtn').addEventListener('click', () => this.handleGenerate());
+        DailyChartOptions.bind({
+            rerender: () => { if (this.lastApiResponse) this.renderChart(this.lastApiResponse); },
+            refetch: () => this.handleGenerate(true)
+        });
     },
 
-    handleGenerate: async function() {
+    handleGenerate: async function(preserveCustomizations = false) {
         try {
             const location = document.getElementById('locationSelect').value;
             this.currentLocationName = document.querySelector('#locationSelect option:checked').textContent;
@@ -359,12 +363,21 @@ const DailyHighLowCharts = {
 
             this.log(`Received ${data.dates.length} data points with high/low/average.`);
 
+            this.lastApiResponse = data;
+            // "Generate Chart" starts from the defaults; "Update" keeps the edits
+            if (!preserveCustomizations) DailyChartOptions.reset();
+            DailyChartOptions.setup({
+                title: ChartTitleFit.choose(`NGI's ${data.location_name} Daily Gas Price`, [
+                    [`NGI's ${data.location_name}`, 'Daily Gas Price']
+                ], 'Arial'),
+                source: "NGI's Daily Gas Price Index",
+                legendNames: ['High', 'Low', 'Average']
+            });
             this.renderChart(data);
             this.log(`Chart rendered: <strong>750x400px</strong> display (aspect ratio 15:8) - Exports as <strong>828x447px WebP</strong>`);
 
             // Show download button and date range section
             document.getElementById('downloadBtn').classList.remove('hidden');
-            document.getElementById('dateRangeSection').classList.remove('hidden');
 
             // Update date inputs to show actual data range
             if (data.dates && data.dates.length > 0) {
@@ -390,34 +403,39 @@ const DailyHighLowCharts = {
         // Create fresh chart instance
         this.chart = echarts.init(chartDom);
 
-        const dates = data.dates;
-        const highs = data.highs;
-        const lows = data.lows;
-        const averages = data.averages;
+        // "Trim start for exact intervals" drops leading dates, so it is
+        // applied before anything is measured.
+        const trimFrom = DailyChartOptions.trimFrom(data.dates);
+        const dates = data.dates.slice(trimFrom);
+        const highs = data.highs.slice(trimFrom);
+        const lows = data.lows.slice(trimFrom);
+        const averages = data.averages.slice(trimFrom);
 
         // Calculate Y-axis bounds from all series
         const allPrices = [...highs, ...lows, ...averages].filter(p => !isNaN(p) && p !== null);
         const minPrice = Math.min(...allPrices);
         const maxPrice = Math.max(...allPrices);
 
-        const yAxisInput = document.getElementById('yAxisInterval');
-        const customInterval = yAxisInput && yAxisInput.value ? parseFloat(yAxisInput.value) : null;
-        const interval = (customInterval && customInterval > 0) ? customInterval : this.calculateYAxisInterval(minPrice, maxPrice);
-        const adjustedMinPrice = Math.floor(minPrice / interval) * interval;
-        const adjustedMaxPrice = Math.ceil(maxPrice / interval) * interval;
+        // Axis range and interval, with any overrides from the options panel
+        const yBounds = DailyChartOptions.yBounds(minPrice, maxPrice, (lo, hi) => this.calculateYAxisInterval(lo, hi));
+        const interval = yBounds.interval;
+        const adjustedMinPrice = yBounds.min;
+        const adjustedMaxPrice = yBounds.max;
 
-        // Compute which date indices get a label/tick (every ~12th, plus the last)
-        const labelIndexSet = (() => {
-            const lastIndex = dates.length - 1;
-            const numIntervals = 12;
-            const step = lastIndex / numIntervals;
-            const indices = new Set();
-            for (let i = 0; i <= numIntervals; i++) {
-                indices.add(Math.round(i * step));
-            }
-            indices.add(lastIndex);
-            return indices;
-        })();
+        // Title, note and x-axis labels come from the options panel.
+        // A two-line title pushes the divider and plot down a little.
+        const titleText = DailyChartOptions.titleText();
+        const isTwoLine = titleText.includes('\n');
+        const dividerTop = isTwoLine ? 73 : 63;
+        const noteText = DailyChartOptions.noteText();
+        const xOpts = DailyChartOptions.xAxis(dates);
+        const trimMsg = DailyChartOptions.trimMessage(trimFrom, dates);
+        if (trimMsg) this.log(trimMsg);
+        // The legend and plot follow the title; the slider is an offset from
+        // the default gap, clamped so the plot can't ride up into the legend.
+        const legendTop = isTwoLine ? '80' : '70';
+        const defaultTop = isTwoLine ? 31 : 28;
+        const gridTop = Math.max(defaultTop - 6, defaultTop + DailyChartOptions.legendPadding()) + '%';
 
         // Reformat dates to DD-Mon-YYYY
         const reformattedDates = dates.map(dateStr => {
@@ -432,7 +450,7 @@ const DailyHighLowCharts = {
         // Build the three series
         const series = [
             {
-                name: 'High',
+                name: DailyChartOptions.legendLabel('High'),
                 type: 'line',
                 data: highs.map(value => isNaN(value) || value === null ? null : value),
                 color: this.colorPalette.high,
@@ -442,7 +460,7 @@ const DailyHighLowCharts = {
                 connectNulls: false
             },
             {
-                name: 'Low',
+                name: DailyChartOptions.legendLabel('Low'),
                 type: 'line',
                 data: lows.map(value => isNaN(value) || value === null ? null : value),
                 color: this.colorPalette.low,
@@ -452,7 +470,7 @@ const DailyHighLowCharts = {
                 connectNulls: false
             },
             {
-                name: 'Average',
+                name: DailyChartOptions.legendLabel('Average'),
                 type: 'line',
                 data: averages.map(value => isNaN(value) || value === null ? null : value),
                 color: this.colorPalette.average,
@@ -472,17 +490,18 @@ const DailyHighLowCharts = {
                 fontFamily: 'Arial'
             },
             title: [{
-                text: `NGI's ${data.location_name} Daily Gas Price`,
+                text: titleText,
                 left: '3%',
                 top: '10',
                 textStyle: {
                     color: '#003A50',
                     fontWeight: 'bold',
-                    fontSize: 24
+                    fontSize: isTwoLine ? 21 : 24,
+                    ...(isTwoLine ? { lineHeight: 24 } : {})
                 }
             }],
             legend: {
-                top: '70',
+                top: legendTop,
                 left: 'center',
                 textStyle: {
                     fontFamily: 'Arial',
@@ -492,9 +511,9 @@ const DailyHighLowCharts = {
                 itemWidth: 25,
                 itemHeight: 3,
                 data: [
-                    { name: 'High', icon: 'path://M0,5L4,5L4,7L0,7Z M8,5L12,5L12,7L8,7Z M16,5L20,5L20,7L16,7Z M24,5L28,5L28,7L24,7Z' },
-                    { name: 'Low', icon: 'path://M0,5L4,5L4,7L0,7Z M8,5L12,5L12,7L8,7Z M16,5L20,5L20,7L16,7Z M24,5L28,5L28,7L24,7Z' },
-                    { name: 'Average', icon: 'path://M0,5L25,5L25,7L0,7Z' }
+                    { name: DailyChartOptions.legendLabel('High'), icon: 'path://M0,5L4,5L4,7L0,7Z M8,5L12,5L12,7L8,7Z M16,5L20,5L20,7L16,7Z M24,5L28,5L28,7L24,7Z' },
+                    { name: DailyChartOptions.legendLabel('Low'), icon: 'path://M0,5L4,5L4,7L0,7Z M8,5L12,5L12,7L8,7Z M16,5L20,5L20,7L16,7Z M24,5L28,5L28,7L24,7Z' },
+                    { name: DailyChartOptions.legendLabel('Average'), icon: 'path://M0,5L25,5L25,7L0,7Z' }
                 ]
             },
             graphic: [
@@ -511,7 +530,7 @@ const DailyHighLowCharts = {
                 {
                     type: 'group',
                     left: 'center',
-                    top: 63,
+                    top: dividerTop,
                     children: [{
                         type: 'rect',
                         z: 100,
@@ -526,12 +545,30 @@ const DailyHighLowCharts = {
                         }
                     }]
                 },
+                // Optional note line above the source
+                ...(noteText ? [{
+                    type: 'text',
+                    left: '3.5%',
+                    bottom: '7%',
+                    style: {
+                        text: `{bold|Note:} ${noteText}`,
+                        font: '12px Arial',
+                        rich: {
+                            bold: {
+                                fontWeight: 'bold',
+                                fontSize: 12,
+                                fontFamily: 'Arial'
+                            }
+                        },
+                        fill: '#000'
+                    }
+                }] : []),
                 {
                     type: 'text',
                     left: '3.5%',
                     bottom: '1.6%',
                     style: {
-                        text: "{bold|Source:} NGI's Daily Gas Price Index",
+                        text: `{bold|Source:} ${DailyChartOptions.sourceText()}`,
                         font: '14px Arial',
                         rich: {
                             bold: {
@@ -554,7 +591,7 @@ const DailyHighLowCharts = {
                     top: 'middle',
                     rotation: Math.PI / 2,
                     style: {
-                        text: (document.getElementById('yAxisLabel') && document.getElementById('yAxisLabel').value.trim()) || '$US/MMBtu',
+                        text: DailyChartOptions.yLabel(),
                         font: '750 12px Arial',
                         fill: '#000'
                     }
@@ -576,10 +613,12 @@ const DailyHighLowCharts = {
                 }
             },
             grid: {
-                left: '5.5%',
+                // Prices of $10 and up get a little more room between the
+                // unit label and the wider tick labels
+                left: (Math.max(Math.abs(adjustedMinPrice), Math.abs(adjustedMaxPrice)) >= 10 ? 6.5 : 5.5) + '%',
                 right: '4%',
-                top: '28%',
-                bottom: '8%',
+                top: gridTop,
+                bottom: DailyChartOptions.gridBottom(8, xOpts.horizontal),
                 containLabel: true
             },
             xAxis: {
@@ -587,11 +626,7 @@ const DailyHighLowCharts = {
                 boundaryGap: false,
                 data: reformattedDates,
                 axisLabel: {
-                    rotate: 45,
-                    interval: (index) => labelIndexSet.has(index),
-                    verticalAlign: 'top',
-                    align: 'right',
-                    fontSize: 13,
+                    ...xOpts.axisLabel,
                     fontWeight: 510,
                     color: 'black'
                 },
@@ -600,13 +635,7 @@ const DailyHighLowCharts = {
                         color: '#D3D3D3'
                     }
                 },
-                axisTick: {
-                    alignWithLabel: true,
-                    interval: (index) => labelIndexSet.has(index),
-                    lineStyle: {
-                        color: '#D3D3D3'
-                    }
-                }
+                axisTick: xOpts.axisTick
             },
             yAxis: {
                 type: 'value',

@@ -1,8 +1,9 @@
 /**
  * Entropic Bar/Line Chart - Publication-ready stacked-bar + line charts from
  * user-provided data. Cloned from custom_data_chart.js (the line chart engine);
- * differences: each series has a role — stacked bar (left axis) or line (right
- * axis) — and the chart renders dual y-axes.
+ * differences: each series has a role (stacked bar or line) and a y-axis (left
+ * or right), chosen independently, and the chart renders dual y-axes. Each axis
+ * has its own label, units divisor, prefix, decimals and range.
  * No API calls: data comes from the pop-out Data Editor, a CSV upload, or
  * paste — everything is parsed and rendered in the browser.
  * First column = x-axis (dates or labels), each other column = one series.
@@ -13,7 +14,7 @@ const CustomDataChart = {
     rawText: '',       // Current dataset as delimited text (single source of truth)
     parsed: null,      // Result of parseData(): see parseData() return value
     chartData: null,   // Snapshot of parsed data used by the rendered chart
-    seriesList: [],    // Each item: {name, color, style}
+    seriesList: [],    // Each item: {name, color, style, role: 'bar'|'line', axis: 'left'|'right'}
     editorWindow: null,
     customLegendLabels: {},
     customTitle: null, // { line1, line2 } or null for auto
@@ -171,6 +172,7 @@ const CustomDataChart = {
         document.getElementById('yAxisLeftDivisor').addEventListener('change', () => this.rerenderChart());
         document.getElementById('yAxisLeftDecimals').addEventListener('input', () => this.rerenderChart());
         document.getElementById('yAxisLeftPrefix').addEventListener('input', () => this.rerenderChart());
+        document.getElementById('yAxisRightDivisor').addEventListener('change', () => this.rerenderChart());
         document.getElementById('applyYAxisRightBtn').addEventListener('click', () => this.applyYAxisRight());
         document.getElementById('resetYAxisRightBtn').addEventListener('click', () => this.resetYAxisRight());
         ['yAxisRightMin', 'yAxisRightMax'].forEach(id => {
@@ -850,8 +852,9 @@ const CustomDataChart = {
         }
         section.classList.remove('hidden');
 
-        // Keep existing color/style/role choices where names still match.
-        // Default roles: last series = line (right axis), the rest = stacked bars.
+        // Keep existing color/style/role/axis choices where names still match.
+        // Defaults: last series = line on the right axis, the rest = stacked
+        // bars on the left axis. Role and axis are then independent choices.
         this.seriesList = this.mergeSeriesList(p.headers, this.seriesList);
         this.renderSeriesList();
     },
@@ -860,7 +863,13 @@ const CustomDataChart = {
         return (count > 1 && idx === count - 1) ? 'line' : 'bar';
     },
 
-    // Build the series list for `headers`, carrying over color/style/role
+    // Bars default to the left axis, lines to the right. Only a default:
+    // the user can put any series on either axis.
+    defaultAxis: function(role) {
+        return role === 'line' ? 'right' : 'left';
+    },
+
+    // Build the series list for `headers`, carrying over color/style/role/axis
     // from `prevList` where the name matches. Pass 1 matches the same name
     // at the same position, pass 2 any remaining name match; each previous
     // entry is used at most once, so two columns with the same header don't
@@ -885,6 +894,7 @@ const CustomDataChart = {
             if (kept[idx] && kept[idx].color) {
                 if (!kept[idx].style) kept[idx].style = 'solid';
                 if (!kept[idx].role) kept[idx].role = this.defaultRole(idx, headers.length);
+                if (kept[idx].axis !== 'left' && kept[idx].axis !== 'right') kept[idx].axis = this.defaultAxis(kept[idx].role);
                 return kept[idx];
             }
             let color = null;
@@ -894,11 +904,13 @@ const CustomDataChart = {
             }
             if (!color) color = this.colorPalette[idx % this.colorPalette.length]; // palette exhausted
             usedColors.add(color.toLowerCase());
+            const role = this.defaultRole(idx, headers.length);
             return {
                 name,
                 color,
                 style: 'solid',
-                role: this.defaultRole(idx, headers.length)
+                role,
+                axis: this.defaultAxis(role)
             };
         });
     },
@@ -931,8 +943,9 @@ const CustomDataChart = {
             });
 
             const roleSelect = document.createElement('select');
-            roleSelect.className = 'px-1 py-0.5 border border-gray-300 text-xs bg-white flex-1';
-            [['bar', 'Stacked Bar (left axis)'], ['line', 'Line (right axis)']].forEach(([val, text]) => {
+            roleSelect.className = 'px-1 py-0.5 border border-gray-300 text-xs bg-white flex-1 min-w-0';
+            roleSelect.title = 'Draw this series as a bar or a line. Bars on the same axis stack.';
+            [['bar', 'Bar'], ['line', 'Line']].forEach(([val, text]) => {
                 const opt = document.createElement('option');
                 opt.value = val;
                 opt.textContent = text;
@@ -945,8 +958,27 @@ const CustomDataChart = {
                 this.rerenderChart();
             });
 
+            // Which y-axis the series is measured on. Independent of bar/line,
+            // so e.g. flow bars and a capacity line can share the left
+            // (volume) axis while a price line uses the right ($) axis.
+            const axisSelect = document.createElement('select');
+            axisSelect.className = 'px-1 py-0.5 border border-gray-300 text-xs bg-white flex-1 min-w-0';
+            axisSelect.title = 'Left or right y-axis for this series. It takes that axis\'s units, prefix, decimals and range (Y-Axis section below the chart).';
+            [['left', 'Left'], ['right', 'Right']].forEach(([val, text]) => {
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = text;
+                if (val === item.axis) opt.selected = true;
+                axisSelect.appendChild(opt);
+            });
+            axisSelect.addEventListener('change', (e) => {
+                item.axis = e.target.value;
+                this.rerenderChart();
+            });
+
             bottomRow.appendChild(colorInput);
             bottomRow.appendChild(roleSelect);
+            bottomRow.appendChild(axisSelect);
 
             if (item.role === 'line') {
                 const styleSelect = document.createElement('select');
@@ -1091,6 +1123,7 @@ const CustomDataChart = {
         'xRangeFrom', 'xRangeTo',
         'yAxisLabelInput', 'yAxisPrefix', 'yAxisDecimals',
         'yAxisLabelRightInput', 'yAxisLeftDivisor', 'yAxisLeftDecimals', 'yAxisLeftPrefix',
+        'yAxisRightDivisor',
         'aspectRatioSelect'
     ],
 
@@ -1124,6 +1157,11 @@ const CustomDataChart = {
             const saved = s.seriesList
                 .filter(p => p && typeof p.name === 'string')
                 .map(p => Object.assign({}, p));
+            // Settings saved before series could pick an axis: a lines-only
+            // chart was drawn on the left axis, so keep it there.
+            if (saved.length && saved.every(p => !p.axis && p.role === 'line')) {
+                saved.forEach(p => { p.axis = 'left'; });
+            }
             this.seriesList = this.mergeSeriesList(this.seriesList.map(i => i.name), saved);
             this.renderSeriesList();
         }
@@ -1348,6 +1386,12 @@ const CustomDataChart = {
         return (isNaN(v) || v <= 0) ? 1 : v;
     },
 
+    getRightDivisor: function() {
+        const sel = document.getElementById('yAxisRightDivisor');
+        const v = sel ? parseFloat(sel.value) : 1;
+        return (isNaN(v) || v <= 0) ? 1 : v;
+    },
+
     getLeftDecimals: function() {
         let d = parseInt(document.getElementById('yAxisLeftDecimals').value, 10);
         if (isNaN(d) || d < 0) d = 1;
@@ -1438,17 +1482,23 @@ const CustomDataChart = {
         for (let i = fromIdx; i <= toIdx; i++) labels.push(this.xDisplayLabel(i, data));
         const dateParts = data.xDates ? data.xDates.slice(fromIdx, toIdx + 1) : null;
 
-        // Build series with per-item colors, styles and roles. Bars stack on
-        // the left axis; lines draw on the right axis. If the data is bars-only
-        // or lines-only, everything uses the left axis.
+        // Build series with per-item colors, styles, roles and axes. Role
+        // (bar / line) and axis (left / right) are independent: each series
+        // is scaled and formatted by the axis it is assigned to. Bars on the
+        // same axis stack. An axis with no series is not drawn.
         const roles = data.headers.map((name, idx) => {
             const item = this.seriesList[idx];
             return item ? item.role : 'bar';
         });
-        const hasBars = roles.includes('bar');
-        const hasLines = roles.includes('line');
-        const useRightAxis = hasBars && hasLines;
+        const axes = data.headers.map((name, idx) => {
+            const item = this.seriesList[idx];
+            return (item && item.axis === 'right') ? 1 : 0;
+        });
+        const useLeftAxis = axes.includes(0);
+        const useRightAxis = axes.includes(1);
         const leftDivisor = this.getLeftDivisor();
+        const rightDivisor = this.getRightDivisor();
+        const divisors = [leftDivisor, rightDivisor];
         const leftDecimals = this.getLeftDecimals();
         const leftPrefixEl = document.getElementById('yAxisLeftPrefix');
         const leftPrefix = leftPrefixEl ? leftPrefixEl.value : '';
@@ -1459,17 +1509,17 @@ const CustomDataChart = {
             const values = [];
             for (let r = fromIdx; r <= toIdx; r++) {
                 let v = data.rows[r][idx];
-                // Bar values honor the left-axis Units divisor (e.g. dth -> million dth)
-                if (roles[idx] === 'bar' && v !== null && v !== undefined && !isNaN(v)) v = v / leftDivisor;
+                // Values honor their axis's Units divisor (e.g. dth -> million dth)
+                if (v !== null && v !== undefined && !isNaN(v)) v = v / divisors[axes[idx]];
                 values.push(v);
             }
             if (roles[idx] === 'bar') {
                 return {
                     name: displayName,
                     type: 'bar',
-                    stack: 'total',
+                    stack: axes[idx] === 1 ? 'right' : 'left',
                     barCategoryGap: '25%',
-                    yAxisIndex: 0,
+                    yAxisIndex: axes[idx],
                     data: values,
                     color: seriesColor,
                     itemStyle: { color: seriesColor }
@@ -1479,7 +1529,7 @@ const CustomDataChart = {
             return {
                 name: displayName,
                 type: 'line',
-                yAxisIndex: useRightAxis ? 1 : 0,
+                yAxisIndex: axes[idx],
                 z: 10,
                 data: values,
                 color: seriesColor,
@@ -1494,55 +1544,68 @@ const CustomDataChart = {
             };
         });
 
-        // Y-axis bounds. Left axis fits the stacked bar totals (bars start at
-        // 0); the Range override applies to the left axis. The right axis gets
-        // its own nice interval, then its division count is matched to the
-        // left axis so right-axis labels sit exactly on the left gridlines.
+        // Y-axis bounds. Each axis fits the series assigned to it: stacked
+        // bar totals (bars start at 0) plus any line values. The primary axis
+        // (left, or right when nothing is on the left) gets a nice interval
+        // and owns the gridlines; the other axis gets its own nice interval,
+        // then its division count is matched to the primary so its labels sit
+        // exactly on the gridlines.
         const allValues = series.flatMap(s => s.data).filter(v => v !== null && v !== undefined && !isNaN(v));
         if (allValues.length === 0) {
             this.log('<span class="text-red-400">No values available for the selected x-axis range.</span>');
             return;
         }
-        const lineValues = series
-            .filter((s, i) => roles[i] === 'line')
-            .flatMap(s => s.data)
-            .filter(v => v !== null && v !== undefined && !isNaN(v));
-        let leftValues;
-        if (hasBars) {
-            // Stacked totals per x position; positive and negative stacks tracked separately
-            const barSeries = series.filter((s, i) => roles[i] === 'bar');
-            leftValues = [0];
-            const n = toIdx - fromIdx + 1;
-            for (let i = 0; i < n; i++) {
-                let pos = 0, neg = 0, any = false;
-                barSeries.forEach(s => {
-                    const v = s.data[i];
-                    if (v !== null && v !== undefined && !isNaN(v)) {
-                        any = true;
-                        if (v >= 0) pos += v; else neg += v;
-                    }
-                });
-                if (any) { leftValues.push(pos); leftValues.push(neg); }
+        const valuesForAxis = (a) => {
+            const vals = series
+                .filter((s, i) => axes[i] === a && roles[i] === 'line')
+                .flatMap(s => s.data)
+                .filter(v => v !== null && v !== undefined && !isNaN(v));
+            const barSeries = series.filter((s, i) => axes[i] === a && roles[i] === 'bar');
+            if (barSeries.length) {
+                // Stacked totals per x position; positive and negative stacks tracked separately
+                vals.push(0);
+                const n = toIdx - fromIdx + 1;
+                for (let i = 0; i < n; i++) {
+                    let pos = 0, neg = 0, any = false;
+                    barSeries.forEach(s => {
+                        const v = s.data[i];
+                        if (v !== null && v !== undefined && !isNaN(v)) {
+                            any = true;
+                            if (v >= 0) pos += v; else neg += v;
+                        }
+                    });
+                    if (any) { vals.push(pos); vals.push(neg); }
+                }
             }
-        } else {
-            leftValues = lineValues;
-        }
-        const dataMin = Math.min(...leftValues);
-        const dataMax = Math.max(...leftValues);
-        const effectiveMin = this.customYMin !== null ? this.customYMin : dataMin;
-        const effectiveMax = this.customYMax !== null ? this.customYMax : dataMax;
+            return vals;
+        };
+        const primaryAxis = useLeftAxis ? 0 : 1;
+        const secondaryAxis = 1 - primaryAxis;
+        const customRange = [
+            { min: this.customYMin, max: this.customYMax },
+            { min: this.customYMinRight, max: this.customYMaxRight }
+        ];
+
+        // Primary axis: nice interval; a manual Range override is rounded out
+        // to that interval.
+        let primaryValues = valuesForAxis(primaryAxis);
+        if (!primaryValues.length) primaryValues = [0, 1];   // its series are blank in this range
+        const pCustom = customRange[primaryAxis];
+        const effectiveMin = (pCustom.min !== null && pCustom.min !== undefined) ? pCustom.min : Math.min(...primaryValues);
+        const effectiveMax = (pCustom.max !== null && pCustom.max !== undefined) ? pCustom.max : Math.max(...primaryValues);
         const interval = this.calculateYAxisInterval(effectiveMin, effectiveMax);
         const adjustedMin = Math.floor(effectiveMin / interval) * interval;
         const adjustedMax = Math.ceil(effectiveMax / interval) * interval;
 
-        // Right axis: nice interval, division count forced to match the left
-        // so right-axis labels sit on the left gridlines. A manual right-axis
-        // Range override wins; its interval keeps the same division count.
+        // Secondary axis: nice interval, division count forced to match the
+        // primary so its labels sit on the gridlines. A manual Range override
+        // wins; its interval keeps the same division count.
         let rAdjustedMin = 0, rAdjustedMax = 1, rInterval = 0.5;
-        if (useRightAxis && lineValues.length) {
+        const secondaryValues = (useLeftAxis && useRightAxis) ? valuesForAxis(secondaryAxis) : [];
+        if (secondaryValues.length) {
             const leftDivisions = Math.max(1, Math.round((adjustedMax - adjustedMin) / interval));
-            const rMin = Math.min(...lineValues);
-            const rMax = Math.max(...lineValues);
+            const rMin = Math.min(...secondaryValues);
+            const rMax = Math.max(...secondaryValues);
             rInterval = this.calculateYAxisInterval(rMin, rMax);
             const niceUp = (v) => {
                 const exp = Math.floor(Math.log10(v));
@@ -1558,12 +1621,18 @@ const CustomDataChart = {
             rAdjustedMin = Math.floor(rMin / rInterval) * rInterval;
             rAdjustedMax = rAdjustedMin + leftDivisions * rInterval;
 
-            if (this.customYMinRight !== null || this.customYMaxRight !== null) {
-                if (this.customYMinRight !== null) rAdjustedMin = this.customYMinRight;
-                if (this.customYMaxRight !== null) rAdjustedMax = this.customYMaxRight;
-                rInterval = (rAdjustedMax - rAdjustedMin) / leftDivisions;
+            const sCustom = customRange[secondaryAxis];
+            const sMinSet = sCustom.min !== null && sCustom.min !== undefined;
+            const sMaxSet = sCustom.max !== null && sCustom.max !== undefined;
+            if (sMinSet || sMaxSet) {
+                if (sMinSet) rAdjustedMin = sCustom.min;
+                if (sMaxSet) rAdjustedMax = sCustom.max;
+                if (rAdjustedMax > rAdjustedMin) rInterval = (rAdjustedMax - rAdjustedMin) / leftDivisions;
             }
         }
+        const axisBounds = [];
+        axisBounds[primaryAxis] = { min: adjustedMin, max: adjustedMax, interval: interval };
+        axisBounds[secondaryAxis] = { min: rAdjustedMin, max: rAdjustedMax, interval: rInterval };
 
         // Layout offsets adjust for one-line vs two-line title
         const dividerTop = isTwoLine ? 73 : 63;
@@ -1637,8 +1706,7 @@ const CustomDataChart = {
         const rotateLabels = angleMode === 'level' ? 0 : angleMode === 'diagonal' ? 45 : autoRotate;
         const horizontal = rotateLabels === 0;
 
-        // Left axis (bars): the left decimals setting plus an optional prefix.
-        // Right axis (line): uses the Number format controls (prefix + decimals).
+        // Each axis formats its values with its own prefix + decimals.
         // Sign goes before the prefix: -$1.000, not $-1.000 (NGI style).
         const fmtLeft = function(value) {
             const abs = Math.abs(value).toFixed(leftDecimals);
@@ -1696,7 +1764,7 @@ const CustomDataChart = {
                 top: 'middle',
                 rotation: Math.PI / 2,
                 style: {
-                    text: yAxisLabel,
+                    text: useLeftAxis ? yAxisLabel : '',
                     font: 'bold 12px Arial',
                     fill: '#000'
                 }
@@ -1784,7 +1852,7 @@ const CustomDataChart = {
                     let html = `<strong>${params[0].axisValueLabel}</strong>`;
                     params.forEach(p => {
                         if (p.value !== null && p.value !== undefined) {
-                            const valText = roles[p.seriesIndex] === 'bar'
+                            const valText = axes[p.seriesIndex] === 0
                                 ? fmtLeft(p.value)
                                 : fmtRight(p.value);
                             html += `<br/><span style="display:inline-block;width:10px;height:10px;background:${p.color};margin-right:5px;border-radius:50%;"></span>${p.seriesName}: ${valText}`;
@@ -1794,9 +1862,9 @@ const CustomDataChart = {
                 }
             },
             grid: {
-                left: '5.5%',
-                // Bars-only / lines-only charts have no right axis, so the plot
-                // runs out to the same right margin as the NGI line chart.
+                // A side with no axis has no rotated axis label either, so the
+                // plot runs out to the same margin as the NGI line chart.
+                left: useLeftAxis ? '5.5%' : '4%',
                 right: useRightAxis ? '5.5%' : '4%',
                 top: gridTop,
                 bottom: Math.max(0,
@@ -1837,10 +1905,12 @@ const CustomDataChart = {
             yAxis: [
                 {
                     type: 'value',
-                    min: adjustedMin,
-                    max: adjustedMax,
-                    interval: interval,
+                    show: useLeftAxis,
+                    min: axisBounds[0].min,
+                    max: axisBounds[0].max,
+                    interval: axisBounds[0].interval,
                     axisLabel: {
+                        show: useLeftAxis,
                         formatter: leftTickFormatter,
                         fontSize: 14,
                         fontWeight: 510,
@@ -1858,6 +1928,7 @@ const CustomDataChart = {
                     },
                     axisTick: { show: false },
                     splitLine: {
+                        show: primaryAxis === 0,
                         lineStyle: {
                             color: '#D3D3D3',
                             width: 1
@@ -1867,9 +1938,9 @@ const CustomDataChart = {
                 {
                     type: 'value',
                     show: useRightAxis,
-                    min: rAdjustedMin,
-                    max: rAdjustedMax,
-                    interval: rInterval,
+                    min: axisBounds[1].min,
+                    max: axisBounds[1].max,
+                    interval: axisBounds[1].interval,
                     axisLabel: {
                         // containLabel reserves room for labels even on a hidden
                         // axis, so hide the labels too or the whitespace stays.
@@ -1890,7 +1961,14 @@ const CustomDataChart = {
                         lineStyle: { color: '#D3D3D3' }
                     },
                     axisTick: { show: false },
-                    splitLine: { show: false }   // left axis owns the gridlines
+                    // The left axis owns the gridlines unless nothing is on it
+                    splitLine: {
+                        show: primaryAxis === 1,
+                        lineStyle: {
+                            color: '#D3D3D3',
+                            width: 1
+                        }
+                    }
                 }
             ],
             series: series
@@ -1898,24 +1976,25 @@ const CustomDataChart = {
 
         this.chart.setOption(option);
 
-        // Remember the visible row window and the left-axis divisor so
+        // Remember the visible row window and each axis's divisor so
         // annotations (stored in data terms) can be placed on this render.
         this._axisFromIdx = fromIdx;
         this._axisToIdx = toIdx;
         this._leftDivisor = leftDivisor;
+        this._rightDivisor = rightDivisor;
         if (this.annotations) this.annotations.apply();
     },
 
     // ==================== ANNOTATIONS ====================
     // Drawing tools (line / arrow / label) from the shared module in
     // static/js/chart_annotations.js. A point is stored as the original x
-    // cell text plus the y value in source units, on either the left (bar)
-    // or right (line) axis, so it stays put across x-range trims, the
-    // left-axis units divisor, aspect swaps and re-renders.
+    // cell text plus the y value in source units, on either the left or
+    // right axis, so it stays put across x-range trims, each axis's units
+    // divisor, aspect swaps and re-renders.
     setupAnnotations: function() {
         if (!window.ChartAnnotations) return;
         const self = this;
-        const divisorFor = (axis) => (axis === 0 ? (self._leftDivisor || 1) : 1);
+        const divisorFor = (axis) => (axis === 0 ? (self._leftDivisor || 1) : (self._rightDivisor || 1));
         this.annotations = ChartAnnotations.create({
             storageKey: this.STORAGE_KEY + '.annotations',
             gridIndex: 0,

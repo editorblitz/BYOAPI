@@ -75,28 +75,9 @@
                 <div class="bg-white border border-gray-300 p-4">
                     <div id="chart"></div>
                 </div>
-                <!-- Chart options (below chart, right-aligned) -->
-                <div id="dateRangeSection" class="hidden mt-2 space-y-1">
-                    <div class="flex items-center justify-end gap-2 text-xs text-gray-500">
-                        <span>Date range:</span>
-                        <input type="date" id="startDate" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
-                        <span>to</span>
-                        <input type="date" id="endDate" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
-                    </div>
-                    <div class="flex items-center justify-end gap-2 text-xs text-gray-500">
-                        <span>Y-axis interval:</span>
-                        <input type="number" id="yAxisInterval" step="any" min="0" placeholder="Auto" class="w-16 px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
-                    </div>
-                    <div class="flex items-center justify-end gap-2 text-xs text-gray-500">
-                        <span>Y-axis label:</span>
-                        <input type="text" id="yAxisLabel" placeholder="$US/MMBtu" class="w-28 px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
-                    </div>
-                    <div class="flex justify-end mt-1">
-                        <button id="updateChartBtn" class="px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300">
-                            Update
-                        </button>
-                    </div>
-                </div>
+                <!-- Chart options (below chart), shared with the other daily generators -->
+                {% set has_legend = true %}
+                {% include '_daily_chart_options.html' %}
             </main>
         </div>
     </div>
@@ -119,5 +100,8 @@
     </button>
 </div>
 
+<script src="{{ url_for('static', filename='js/chart_title_fit.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chart_x_axis.js') }}"></script>
+<script src="{{ url_for('static', filename='js/daily_chart_options.js') }}"></script>
 <script src="{{ url_for('static', filename='js/daily_highlow_charts.js') }}"></script>
 {% endblock %}

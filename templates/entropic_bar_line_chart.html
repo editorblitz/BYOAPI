@@ -360,25 +360,26 @@
 
                         <!-- ═══ Y-Axis ═══ -->
                         <details class="control-group">
-                            <summary>Y-Axis<span class="summary-hint">left = bars, right = line: labels, units, ranges</span></summary>
+                            <summary>Y-Axis<span class="summary-hint">left and right: labels, units, ranges</span></summary>
                             <div class="p-3 grid grid-cols-2 gap-6">
+                                <p class="col-span-2 -mb-3 text-[11px] text-gray-400">Each series is assigned to the left or right axis in the Series list (left sidebar) and takes that axis's units, prefix, decimals and range. An axis with no series is not drawn.</p>
                                 <div class="space-y-3">
-                                    <span class="field-label block border-b border-gray-200 pb-1">Left axis (bars)</span>
+                                    <span class="field-label block border-b border-gray-200 pb-1">Left axis</span>
                                     <div>
                                         <span class="field-label block mb-1 font-normal">Label</span>
                                         <input id="yAxisLabelInput" type="text" value="Million Dekatherm" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white w-48">
                                     </div>
                                     <div>
                                         <span class="field-label block mb-1 font-normal">Units</span>
-                                        <div class="flex items-center gap-2">
-                                            <select id="yAxisLeftDivisor" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Divide bar values for display, e.g. dekatherms shown as millions">
+                                        <div class="flex items-center gap-1.5">
+                                            <select id="yAxisLeftDivisor" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Divide left-axis values for display, e.g. dekatherms shown as millions">
                                                 <option value="1">as-is</option>
                                                 <option value="1000">thousands (&divide;1,000)</option>
                                                 <option value="1000000" selected>millions (&divide;1,000,000)</option>
                                             </select>
-                                            <input type="text" id="yAxisLeftPrefix" value="" class="w-10 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Prefix shown before each left-axis value (e.g. $ when the bars are prices). Leave blank for none.">
+                                            <input type="text" id="yAxisLeftPrefix" value="" class="w-10 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Prefix shown before each left-axis value (e.g. $ when the left axis is prices). Leave blank for none.">
                                             <span>prefix,</span>
-                                            <input type="number" id="yAxisLeftDecimals" value="1" min="0" max="6" step="1" class="w-12 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Decimal places on left-axis values">
+                                            <input type="number" id="yAxisLeftDecimals" value="1" min="0" max="6" step="1" class="w-10 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Decimal places on left-axis values">
                                             <span>decimals</span>
                                         </div>
                                     </div>
@@ -394,7 +395,7 @@
                                     </div>
                                 </div>
                                 <div class="space-y-3">
-                                    <span class="field-label block border-b border-gray-200 pb-1">Right axis (line)</span>
+                                    <span class="field-label block border-b border-gray-200 pb-1">Right axis</span>
                                     <div>
                                         <span class="field-label block mb-1 font-normal">Label</span>
                                         <div class="flex items-center gap-2">
@@ -403,11 +404,16 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <span class="field-label block mb-1 font-normal">Number format</span>
-                                        <div class="flex items-center gap-2">
+                                        <span class="field-label block mb-1 font-normal">Units</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <select id="yAxisRightDivisor" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Divide right-axis values for display, e.g. dekatherms shown as millions">
+                                                <option value="1" selected>as-is</option>
+                                                <option value="1000">thousands (&divide;1,000)</option>
+                                                <option value="1000000">millions (&divide;1,000,000)</option>
+                                            </select>
                                             <input type="text" id="yAxisPrefix" value="$" class="w-10 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Prefix shown before each right-axis value (e.g. $). Leave blank for none.">
                                             <span>prefix,</span>
-                                            <input type="number" id="yAxisDecimals" value="3" min="0" max="6" step="1" class="w-12 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Decimal places on right-axis values">
+                                            <input type="number" id="yAxisDecimals" value="3" min="0" max="6" step="1" class="w-10 px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Decimal places on right-axis values">
                                             <span>decimals</span>
                                         </div>
                                     </div>
@@ -436,8 +442,8 @@
                                     <button id="annotLabelBtn" class="annot-tool" type="button" title="One click on the plot, then type the text">Label</button>
                                     <input type="color" id="annotColor" value="#003A50" class="color-picker ml-1" title="Color for the next annotation">
                                     <select id="annotAxis" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white ml-1" title="Which y-axis the next annotation's values anchor to">
-                                        <option value="0">Left axis (bars)</option>
-                                        <option value="1">Right axis (line)</option>
+                                        <option value="0">Left axis</option>
+                                        <option value="1">Right axis</option>
                                     </select>
                                     <span class="annot-sep"></span>
                                     <button id="annotUndoBtn" class="annot-tool" type="button" title="Remove the most recent annotation" disabled>Undo</button>

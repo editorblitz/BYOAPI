@@ -1,0 +1,98 @@
+{#
+  Options under the chart for the daily generators that draw one chart from one
+  fetch, laid out like Daily Spot: Multiple Locations: text on the left, date
+  range, axes and spacing on the right. Driven by static/js/daily_chart_options.js;
+  the x-axis label options are the shared set in _chart_x_axis_options.html.
+
+  Set before including:
+    has_legend   true when the chart has a legend to rename and space
+#}
+<div id="chartControlsSection" class="hidden mt-2">
+    <div class="flex justify-between gap-4 text-xs text-gray-500">
+        <!-- Left: Title, Legend, Y-axis label, Note / Source -->
+        <div class="space-y-2">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span>Title:</span>
+                    <label class="flex items-center gap-1 cursor-pointer">
+                        <input type="checkbox" id="twoLineTitleCheckbox" class="w-3.5 h-3.5">
+                        <span>Two lines</span>
+                    </label>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <input id="titleLine1" type="text" class="px-1.5 py-0.5 border border-gray-300 text-sm bg-white w-96">
+                    <input id="titleLine2" type="text" class="px-1.5 py-0.5 border border-gray-300 text-sm bg-white w-96 hidden">
+                    <button id="applyTitleBtn" class="mt-0.5 px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300 w-fit">
+                        Apply
+                    </button>
+                </div>
+            </div>
+            {% if has_legend %}
+            <div>
+                <span class="mb-1 block">Legend:</span>
+                <div id="legendEditorContainer" class="flex flex-col gap-1"></div>
+                <button id="applyLegendBtn" class="mt-1 px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300">
+                    Apply
+                </button>
+            </div>
+            <div>
+                <label class="flex items-center gap-1.5">
+                    <span>Legend padding:</span>
+                    <input type="range" id="legendPadding" min="-10" max="25" step="1" value="0" title="Space between the legend and the plot area. Drag left of center to tighten, right to add room. Double-click to reset." class="w-28 accent-gray-600 cursor-pointer">
+                    <span id="legendPaddingValue" class="w-9 text-right tabular-nums">0%</span>
+                </label>
+            </div>
+            {% endif %}
+            <div>
+                <span class="mb-1 block">Y-axis label:</span>
+                <div class="flex flex-col gap-1">
+                    <input id="yAxisLabelInput" type="text" value="$US/MMBtu" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white w-48">
+                    <button id="applyYAxisLabelBtn" class="mt-0.5 px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300 w-fit">
+                        Apply
+                    </button>
+                </div>
+            </div>
+            <div>
+                <span class="mb-1 block">Note / Source:</span>
+                <div class="flex flex-col gap-1">
+                    <input id="noteInput" type="text" placeholder="Optional note (leave blank to omit)" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white w-96">
+                    <input id="sourceInput" type="text" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white w-96">
+                    <button id="applyNoteSourceBtn" class="mt-0.5 px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300 w-fit">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Right: Date range, axes & checkboxes -->
+        <div class="space-y-2 text-right">
+            <div class="flex items-center gap-2 justify-end">
+                <span>Date range:</span>
+                <input type="date" id="startDate" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
+                <span>to</span>
+                <input type="date" id="endDate" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
+                <button id="updateChartBtn" class="px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300">
+                    Update
+                </button>
+            </div>
+            <div class="flex items-center gap-2 justify-end">
+                <span>Y-axis:</span>
+                <input type="number" id="yAxisMin" step="0.5" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white w-20" placeholder="Min">
+                <span>to</span>
+                <input type="number" id="yAxisMax" step="0.5" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white w-20" placeholder="Max">
+                <button id="applyYAxisBtn" class="px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300">
+                    Apply
+                </button>
+                <button id="resetYAxisBtn" class="px-2 py-0.5 bg-gray-200 text-gray-600 text-xs hover:bg-gray-300 border border-gray-300">
+                    Reset
+                </button>
+            </div>
+            <div class="flex items-center gap-2 justify-end">
+                <span>Y-axis interval:</span>
+                <input type="number" id="yAxisInterval" step="any" min="0" placeholder="Auto" class="w-16 px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
+            </div>
+            {# X-axis options shared with the other generators (static/js/chart_x_axis.js) #}
+            {% set x_kind = 'daily' %}{% set x_trim_default = false %}
+            {% include '_chart_x_axis_options.html' %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,64 @@
+{# X-axis label options shared by the automated chart generators; the logic is
+   static/js/chart_x_axis.js. Same set as the Bar/Line custom chart.
+   Set x_kind to 'daily' (trade dates) or 'monthly' (contract months), and
+   x_trim_default to true to start with "Trim start" ticked. #}
+<div id="xAxisOptionsSection" class="flex flex-col gap-1 items-end">
+    <div class="flex items-center gap-2">
+        <span>X-axis label interval:</span>
+        <select id="xAxisLabelMode" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white">
+            <option value="auto" selected>Auto (default)</option>
+            <option value="short">Short timeframe</option>
+            <option value="all">Show every {{ 'date' if x_kind == 'daily' else 'month' }}</option>
+            {% if x_kind == 'daily' %}
+            <option value="weekly">Weekly (Mondays)</option>
+            <option value="monthly">Monthly (first date)</option>
+            <option value="yearly">Yearly (first date of year)</option>
+            {% else %}
+            <option value="yearly">Yearly (first month of year)</option>
+            {% endif %}
+        </select>
+    </div>
+    <label class="flex items-center gap-1.5 cursor-pointer" title="Drops a few points from the start of the chart so the axis labels land at perfectly even intervals, ending exactly on the last one.">
+        <input type="checkbox" id="trimForIntervalCheckbox" class="w-3.5 h-3.5"{% if x_trim_default %} checked{% endif %}>
+        <span>Trim start for exact intervals</span>
+    </label>
+    <div class="flex items-center gap-2">
+        <span>X-axis label angle:</span>
+        <select id="xAxisLabelAngle" class="px-1.5 py-0.5 border border-gray-300 text-xs bg-white" title="Auto keeps simplified labels level and slants full dates. Level or Diagonal forces one.">
+            <option value="auto" selected>Auto (default)</option>
+            <option value="level">Level (horizontal)</option>
+            <option value="diagonal">Diagonal (45&deg;)</option>
+        </select>
+    </div>
+    <label class="flex items-center gap-1.5 cursor-pointer">
+        <input type="checkbox" id="hideYearCheckbox" class="w-3.5 h-3.5">
+        <span>Hide year</span>
+    </label>
+    <label class="flex items-center gap-1.5 cursor-pointer">
+        <input type="checkbox" id="showYearUnderJanCheckbox" class="w-3.5 h-3.5" disabled>
+        <span>Show year under first {{ 'label' if x_kind == 'daily' else 'month' }} of year</span>
+    </label>
+    <label class="flex items-center gap-1.5 cursor-pointer">
+        <input type="checkbox" id="showYearUnderJanuaryCheckbox" class="w-3.5 h-3.5" disabled>
+        <span>Show year under January</span>
+    </label>
+    <label class="flex items-center gap-1.5 cursor-pointer">
+        <input type="checkbox" id="hideMonthCheckbox" class="w-3.5 h-3.5">
+        <span>Hide month</span>
+    </label>
+    {% if x_kind == 'daily' %}
+    <label class="flex items-center gap-1.5 cursor-pointer">
+        <input type="checkbox" id="hideDayCheckbox" class="w-3.5 h-3.5">
+        <span>Hide day</span>
+    </label>
+    {% endif %}
+    <label class="flex items-center gap-1.5 cursor-pointer" title="Month name only, level text, with a tick at the first {{ 'date' if x_kind == 'daily' else 'contract' }} of each month. Overrides the label interval and the hide options. Long ranges thin to every 2nd, 3rd, 4th, 6th or 12th month.">
+        <input type="checkbox" id="monthOnlyCheckbox" class="w-3.5 h-3.5">
+        <span>Month only, level{{ ' (tick at 1st of month)' if x_kind == 'daily' else '' }}</span>
+    </label>
+    <div class="flex items-center gap-2">
+        <span>X-axis padding:</span>
+        <input type="range" id="xAxisPadding" min="-15" max="25" step="1" value="0" title="Space below the x-axis labels. Drag left of center to tighten, right to add room. Double-click to reset." class="w-28 accent-gray-600 cursor-pointer">
+        <span id="xAxisPaddingValue" class="w-9 text-right tabular-nums">0%</span>
+    </div>
+</div>

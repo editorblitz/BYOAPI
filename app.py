@@ -67,6 +67,7 @@ from data_routes.lng_flows import lng_flows_bp
 from data_routes.daily_prices import daily_prices_bp
 # from data_routes.spreads import spreads_bp  # DEPRECATED - Spreads now integrated into Daily Prices
 from data_routes.forward_prices import forward_prices_bp
+from data_routes.forward_spreads import forward_spreads_bp
 from data_routes.netbacks import netbacks_bp
 from data_routes.quick_charts import quick_charts_bp
 from data_routes.spread_dashboard import spread_dashboard_bp
@@ -81,6 +82,7 @@ app.register_blueprint(lng_flows_bp)
 app.register_blueprint(daily_prices_bp)
 # app.register_blueprint(spreads_bp)  # DEPRECATED - Spreads now integrated into Daily Prices
 app.register_blueprint(forward_prices_bp)
+app.register_blueprint(forward_spreads_bp)
 app.register_blueprint(netbacks_bp)
 app.register_blueprint(quick_charts_bp)
 app.register_blueprint(spread_dashboard_bp)
